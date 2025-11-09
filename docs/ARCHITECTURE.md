@@ -1,0 +1,6 @@
+- Next.js app (runner + admin)
+- DRF services: Auth, Runs/Parts, Upload signer, Submit
+- Celery workers: evaluation queue
+- Postgres: Users, Runs, PartAttempts, EvalResults
+- S3: private bucket for audio (pre-signed PUT/GET)
+- Sequence: Runner -> signer -> S3 PUT -> submit -> Celery -> Responses API -> DB
