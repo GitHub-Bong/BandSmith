@@ -1,19 +1,31 @@
-# Project SPEC (MVP Guardrails)
+# BandSmith — SPEC (v1.1, canonical)
 
-## Scope (Must-have)
-- IELTS Speaking Parts 1–3 runner.
-- Scores: Fluency/Coherence, Lexical Resource, Grammar Range & Accuracy, Pronunciation, plus overall.
-- Async evaluation; direct-to-storage uploads.
+## Scope (MVP, must-have)
+- IELTS Speaking runner for Parts 1–3.
+- Scores returned: Fluency & Coherence, Lexical Resource, Grammar Range & Accuracy, Pronunciation, plus overall.
+- Async evaluation; direct-to-storage (S3) uploads with pre-signed URLs.
 
-## Architecture (Non-negotiable)
-- FE: Next.js  •  BE: Django + DRF  •  DB: Postgres
-- Storage: S3 (pre-signed PUT)  •  Async: Celery + Redis
-- Auth: JWT  •  Private buckets, time-limited playback URLs.
+## Architecture (non-negotiable)
+- Frontend: Next.js
+- Backend: Django + DRF
+- DB: PostgreSQL
+- Storage: S3 (private; pre-signed PUT/GET)
+- Async: Celery + Redis
+- Auth: JWT
+- **RBAC:** Roles = `ADMIN` | `LEARNER`. JWT includes `role` claim. Admin-only pages/APIs guarded server- and client-side.
 
-## Anti-goals (Out of scope for MVP)
-- No realtime streaming, no full STT engine.
-- No vendor-locked evaluator; Responses API must be swappable.
+## Anti-goals (keep out of MVP)
+- No realtime streaming stack.
+- No full speech-to-text pipeline.
+- No vendor lock-in: evaluation via model-agnostic adapter.
 
-## UX Notes
-- P1/P3: record → stop → upload → show next question within 1s (scoring continues in background).
-- P2: single cue card (2–4 min), evaluated asynchronously.
+## UX constraints
+- **Login & Routing:** After successful login:
+  - `ADMIN` → `/admin/banks` (admin home)
+  - `LEARNER` → `/runner/p1` (runner home)
+  - Unauthorized access to admin routes redirects to `/login`.
+- Part 1 & 3: record → stop → upload → **next question appears within ~1s** (scoring continues in background).
+- Part 2: one cue card (2–4 min), evaluated asynchronously.
+
+## Data model (high-level)
+- User (`role: ADMIN|LEARNER`), Run, PartAttempt, EvaluationResult.

@@ -1,13 +1,36 @@
+# API Contracts (v1.1)
+
+## Auth
+POST /auth/login
+-> { "username":"...", "password":"..." }
+<- { "token":"<jwt>", "role":"ADMIN|LEARNER", "user":{"id":"...", "username":"..."} }
+
+GET /auth/me            # optional but recommended
+<- { "user":{"id":"...","username":"...","role":"ADMIN|LEARNER"} }
+
+## Runs
+POST /runs
+<- { "runId":"..." }
+
 POST /runs/{id}/parts/{n}/upload-url
--> { "url": "https://s3...", "headers": { "Content-Type": "audio/wav" }, "key":"..." }
+<- { "url":"https://s3...", "headers":{ "Content-Type":"audio/wav" }, "key":"u/{userId}/r/{runId}/p/{n}.wav" }
 
 POST /runs/{id}/parts/{n}/submit
+-> { "key":"..." }
 <- { "status":"queued", "attemptId":"..." }
 
 GET /runs/{id}/result
 <- {
-  "parts": [
-    {"n":1,"scores":{"fc":..., "lr":..., "gra":..., "prn":..., "overall":...}, "tips":["..."]}
+  "parts":[
+    {"n":1,"scores":{"fc":7.0,"lr":6.5,"gra":6.0,"prn":6.5,"overall":6.5},"tips":["..."]}
   ],
-  "updatedAt":"..."
+  "updatedAt":"ISO8601"
 }
+
+## Admin (requires ADMIN)
+GET   /admin/banks
+POST  /admin/banks
+GET   /admin/banks/{id}
+PUT   /admin/banks/{id}
+POST  /admin/banks/{id}/publish   # DRAFT → APPROVED
+# All non-ADMIN calls → 403

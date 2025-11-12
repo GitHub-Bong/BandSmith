@@ -1,4 +1,4 @@
 Context: We must be able to swap evaluators.
-Decision: A single `responses_api.score(audio_url)` interface returns standardized scores/tips.
+Decision: Single adapter interface `responses_api.score(audio_url)` → standardized scores/tips JSON.
 Status: Accepted.
-Consequences: No vendor SDKs leak into domain code; only adapter layer knows provider details.
+Consequence: Provider SDKs live only in infra/adapters; domain code is vendor-agnostic.
