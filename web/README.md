@@ -1,6 +1,6 @@
 # Web Application
 
-Next.js application for IELTS Speaking Parts 1-3 runner.
+Next.js application for BandSmith.
 
 ## API Mode Toggle
 

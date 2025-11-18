@@ -5,9 +5,10 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useApi } from '@/api/provider';
+import { RoleGuard } from '@/auth/RoleGuard';
 import type { Topic, BankItem } from '@/api/contracts';
 
-export default function EditBankItemPage() {
+function EditBankItemPageContent() {
   const api = useApi();
   const router = useRouter();
   const params = useParams();
@@ -136,7 +137,7 @@ export default function EditBankItemPage() {
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#6B46C1',
+              color: '#053365',
               fontSize: '1rem',
               cursor: 'pointer',
               marginBottom: '1rem',
@@ -328,7 +329,7 @@ export default function EditBankItemPage() {
                   type="submit"
                   disabled={saving}
                   style={{
-                    background: '#6B46C1',
+                    background: '#053365',
                     color: 'white',
                     border: 'none',
                     padding: '0.75rem 1.5rem',
@@ -347,6 +348,14 @@ export default function EditBankItemPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function EditBankItemPage() {
+  return (
+    <RoleGuard>
+      <EditBankItemPageContent />
+    </RoleGuard>
   );
 }
 

@@ -17,7 +17,7 @@ export function QuestionCard({ question, questionNumber, totalQuestions }: Quest
       textAlign: 'center',
     }}>
       <div style={{
-        color: '#6B46C1',
+        color: '#053365',
         fontSize: '0.875rem',
         fontWeight: '600',
         marginBottom: '0.5rem',

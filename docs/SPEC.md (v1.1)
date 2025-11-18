@@ -1,7 +1,7 @@
 # BandSmith — SPEC (v1.1, canonical)
 
 ## Scope (MVP, must-have)
-- IELTS Speaking runner for Parts 1–3.
+- BandSmith application for IELTS Speaking Parts 1–3.
 - Scores returned: Fluency & Coherence, Lexical Resource, Grammar Range & Accuracy, Pronunciation, plus overall.
 - Async evaluation; direct-to-storage (S3) uploads with pre-signed URLs.
 

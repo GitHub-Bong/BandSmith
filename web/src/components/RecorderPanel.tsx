@@ -69,7 +69,7 @@ export function RecorderPanel({ recorder, maxDuration = 60 }: RecorderPanelProps
       <div style={{
         fontSize: '2rem',
         fontWeight: '600',
-        color: recorder.isRecording ? '#DC2626' : '#6B46C1',
+        color: recorder.isRecording ? '#DC2626' : '#053365',
         fontFamily: 'monospace',
       }}>
         {formatTime(elapsedSeconds)}
@@ -84,7 +84,7 @@ export function RecorderPanel({ recorder, maxDuration = 60 }: RecorderPanelProps
           height: '80px',
           borderRadius: '50%',
           border: 'none',
-          background: recorder.isRecording ? '#DC2626' : '#6B46C1',
+          background: recorder.isRecording ? '#DC2626' : '#053365',
           color: 'white',
           fontSize: '1rem',
           fontWeight: '600',

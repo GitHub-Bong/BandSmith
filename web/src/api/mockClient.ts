@@ -24,6 +24,7 @@ import type {
   CreateBankItemRequest,
   UpdateBankItemRequest,
   BankItemStatus,
+  UserRole,
 } from './contracts';
 
 // In-memory state
@@ -53,8 +54,9 @@ const state: MockState = {
   bankItems: new Map(),
 };
 
-// Initialize a test user
-state.users.set('test', { id: '1', username: 'test', password: 'test' });
+// Initialize test users
+state.users.set('admin1', { id: '1', username: 'admin1', password: 'admin1' });
+state.users.set('learner1', { id: '2', username: 'learner1', password: 'learner1' });
 
 // Helper to simulate network delay
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -117,16 +119,26 @@ const mockAuthAPI: AuthAPI = {
   async login(creds: LoginCredentials): Promise<LoginResponse> {
     await delay(300); // Simulate network delay
     
-    const user = state.users.get(creds.username);
-    if (!user || user.password !== creds.password) {
+    // Check if user exists, or create on-the-fly for any username
+    let user = state.users.get(creds.username);
+    if (!user) {
+      // Auto-create user for any username (for testing)
+      const userId = `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      user = { id: userId, username: creds.username, password: creds.password };
+      state.users.set(creds.username, user);
+    } else if (user.password !== creds.password) {
       throw new Error('Invalid credentials');
     }
+    
+    // Determine role: ADMIN if username starts with 'admin', else LEARNER
+    const role: UserRole = creds.username.toLowerCase().startsWith('admin') ? 'ADMIN' : 'LEARNER';
     
     const token = `mock_token_${user.id}_${Date.now()}`;
     state.tokens.set(token, user.id);
     
     return {
       token,
+      role,
       user: {
         id: user.id,
         username: user.username,

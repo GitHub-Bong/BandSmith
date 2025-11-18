@@ -7,12 +7,13 @@ import { useState, useEffect } from 'react';
 import { useRecorder } from '@/hooks/useRecorder';
 import { useDirectUploadMock } from '@/hooks/useDirectUploadMock';
 import { useApi } from '@/api/provider';
+import { ProtectedRoute } from '@/auth/ProtectedRoute';
 import { QuestionCard } from '@/components/QuestionCard';
 import { RecorderPanel } from '@/components/RecorderPanel';
 import { StatusToast, ToastStatus } from '@/components/StatusToast';
 import { getApprovedQuestionsForPart } from '@/api/mockClient';
 
-export default function Part1RunnerPage() {
+function Part1RunnerPageContent() {
   const api = useApi();
   const recorder = useRecorder();
   const uploader = useDirectUploadMock();
@@ -159,7 +160,7 @@ export default function Part1RunnerPage() {
             textAlign: 'center',
           }}>
             <h2 style={{
-              color: '#6B46C1',
+              color: '#053365',
               fontSize: '1.5rem',
               fontWeight: '600',
               marginBottom: '1rem',
@@ -192,7 +193,7 @@ export default function Part1RunnerPage() {
             textAlign: 'center',
           }}>
             <h2 style={{
-              color: '#6B46C1',
+              color: '#053365',
               fontSize: '1.5rem',
               fontWeight: '600',
               marginBottom: '1rem',
@@ -215,6 +216,14 @@ export default function Part1RunnerPage() {
         onRetry={toastStatus === 'error' ? handleRetry : undefined}
       />
     </div>
+  );
+}
+
+export default function Part1RunnerPage() {
+  return (
+    <ProtectedRoute>
+      <Part1RunnerPageContent />
+    </ProtectedRoute>
   );
 }
 

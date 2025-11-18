@@ -7,8 +7,11 @@ export interface LoginCredentials {
   password: string;
 }
 
+export type UserRole = 'ADMIN' | 'LEARNER';
+
 export interface LoginResponse {
   token: string;
+  role: UserRole;
   user: {
     id: string;
     username: string;

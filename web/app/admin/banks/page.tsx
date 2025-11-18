@@ -6,9 +6,10 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApi } from '@/api/provider';
+import { RoleGuard } from '@/auth/RoleGuard';
 import type { BankItem, BankItemStatus, Topic } from '@/api/contracts';
 
-export default function BanksPage() {
+function BanksPageContent() {
   const api = useApi();
   const router = useRouter();
   const [bankItems, setBankItems] = useState<BankItem[]>([]);
@@ -16,12 +17,13 @@ export default function BanksPage() {
   const [loading, setLoading] = useState(true);
   const [filterPart, setFilterPart] = useState<number | undefined>(undefined);
   const [filterStatus, setFilterStatus] = useState<BankItemStatus | undefined>(undefined);
+  const [filterTopic, setFilterTopic] = useState<string | undefined>(undefined);
   const [showTopicForm, setShowTopicForm] = useState(false);
   const [newTopicName, setNewTopicName] = useState('');
 
   useEffect(() => {
     loadData();
-  }, [filterPart, filterStatus]);
+  }, [filterPart, filterStatus, filterTopic]);
 
   const loadData = async () => {
     try {
@@ -30,7 +32,17 @@ export default function BanksPage() {
         api.admin.bankItems.list(filterPart, filterStatus),
         api.admin.topics.list(),
       ]);
-      setBankItems(items);
+      
+      // Filter by topic if selected
+      let filteredItems = items;
+      if (filterTopic) {
+        filteredItems = items.filter(item => item.topic.id === filterTopic);
+      }
+      
+      // Sort by part: Part 1 first, Part 3 last
+      filteredItems.sort((a, b) => a.part - b.part);
+      
+      setBankItems(filteredItems);
       setTopics(topicsList);
     } catch (err) {
       console.error('Failed to load data:', err);
@@ -118,7 +130,7 @@ export default function BanksPage() {
           <button
             onClick={() => router.push('/admin/banks/new')}
             style={{
-              background: '#6B46C1',
+              background: '#053365',
               color: 'white',
               border: 'none',
               padding: '0.75rem 1.5rem',
@@ -193,7 +205,7 @@ export default function BanksPage() {
               <button
                 type="submit"
                 style={{
-                  background: '#6B46C1',
+                  background: '#053365',
                   color: 'white',
                   border: 'none',
                   padding: '0.5rem 1rem',
@@ -236,7 +248,7 @@ export default function BanksPage() {
                 key={topic.id}
                 style={{
                   background: '#E0E7FF',
-                  color: '#6B46C1',
+                  color: '#053365',
                   padding: '0.5rem 1rem',
                   borderRadius: '6px',
                   fontSize: '0.875rem',
@@ -297,6 +309,25 @@ export default function BanksPage() {
             <option value="APPROVED">Approved</option>
             <option value="ARCHIVED">Archived</option>
           </select>
+
+          <label style={{ fontWeight: '600', color: '#374151', marginLeft: '1rem' }}>Topic:</label>
+          <select
+            value={filterTopic ?? ''}
+            onChange={(e) => setFilterTopic(e.target.value || undefined)}
+            style={{
+              padding: '0.5rem',
+              borderRadius: '6px',
+              border: '1px solid #D1D5DB',
+              fontSize: '1rem',
+            }}
+          >
+            <option value="">All Topics</option>
+            {topics.map(topic => (
+              <option key={topic.id} value={topic.id}>
+                {topic.name}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Bank Items List */}
@@ -340,7 +371,7 @@ export default function BanksPage() {
                     marginBottom: '0.5rem',
                   }}>
                     <span style={{
-                      background: '#6B46C1',
+                      background: '#053365',
                       color: 'white',
                       padding: '0.25rem 0.75rem',
                       borderRadius: '4px',
@@ -433,5 +464,13 @@ export default function BanksPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function BanksPage() {
+  return (
+    <RoleGuard>
+      <BanksPageContent />
+    </RoleGuard>
   );
 }

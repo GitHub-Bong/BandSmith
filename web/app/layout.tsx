@@ -1,4 +1,6 @@
 import { ApiProvider } from '@/api/provider';
+import { AuthProvider } from '@/auth/AuthContext';
+import { Navigation } from '@/components/Navigation';
 import './globals.css';
 
 export default function RootLayout({
@@ -10,7 +12,10 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <ApiProvider>
-          {children}
+          <AuthProvider>
+            <Navigation />
+            {children}
+          </AuthProvider>
         </ApiProvider>
       </body>
     </html>

@@ -5,9 +5,10 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApi } from '@/api/provider';
+import { RoleGuard } from '@/auth/RoleGuard';
 import type { Topic } from '@/api/contracts';
 
-export default function NewBankItemPage() {
+function NewBankItemPageContent() {
   const api = useApi();
   const router = useRouter();
   const [topics, setTopics] = useState<Topic[]>([]);
@@ -76,7 +77,7 @@ export default function NewBankItemPage() {
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#6B46C1',
+              color: '#053365',
               fontSize: '1rem',
               cursor: 'pointer',
               marginBottom: '1rem',
@@ -248,7 +249,7 @@ export default function NewBankItemPage() {
                 type="submit"
                 disabled={loading}
                 style={{
-                  background: '#6B46C1',
+                  background: '#053365',
                   color: 'white',
                   border: 'none',
                   padding: '0.75rem 1.5rem',
@@ -266,6 +267,14 @@ export default function NewBankItemPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function NewBankItemPage() {
+  return (
+    <RoleGuard>
+      <NewBankItemPageContent />
+    </RoleGuard>
   );
 }
 
