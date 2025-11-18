@@ -16,3 +16,4 @@ Auth & RBAC:
 
 Sequence:
 Runner → /upload-url → PUT Blob → /submit → Celery(score) → Responses API adapter → DB → Runner polls /result
+ 
