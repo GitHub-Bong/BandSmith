@@ -4,6 +4,7 @@
 // Flow: Show question → Record → Stop → Upload → Toast "Queued" → Next question (~1s) → Repeat for 3 questions
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useRecorder } from '@/hooks/useRecorder';
 import { useDirectUploadMock } from '@/hooks/useDirectUploadMock';
 import { useApi } from '@/api/provider';
@@ -15,6 +16,7 @@ import { getApprovedQuestionsForPart } from '@/api/mockClient';
 
 function Part1RunnerPageContent() {
   const api = useApi();
+  const router = useRouter();
   const recorder = useRecorder();
   const uploader = useDirectUploadMock();
   
@@ -83,7 +85,8 @@ function Part1RunnerPageContent() {
                 setHasUploaded(false);
                 setIsTransitioning(false);
               } else {
-                // All questions completed
+                // All questions completed - increment index to trigger completion screen
+                setCurrentQuestionIndex(prev => prev + 1);
                 setToastStatus('idle');
                 setIsTransitioning(false);
               }
@@ -112,14 +115,15 @@ function Part1RunnerPageContent() {
         setTimeout(() => {
           setIsTransitioning(true);
           setTimeout(() => {
-            if (currentQuestionIndex < PART1_QUESTIONS.length - 1) {
+            if (currentQuestionIndex < questions.length - 1) {
               setCurrentQuestionIndex(prev => prev + 1);
               recorder.reset();
               setToastStatus('idle');
               setHasUploaded(false);
               setIsTransitioning(false);
             } else {
-              // All questions completed
+              // All questions completed - increment index to trigger completion screen
+              setCurrentQuestionIndex(prev => prev + 1);
               setToastStatus('idle');
               setIsTransitioning(false);
             }
@@ -180,6 +184,7 @@ function Part1RunnerPageContent() {
               question={questions[currentQuestionIndex]}
               questionNumber={currentQuestionIndex + 1}
               totalQuestions={questions.length}
+              data-testid={`question-${currentQuestionIndex + 1}`}
             />
             
             <RecorderPanel recorder={recorder} maxDuration={60} />
@@ -192,20 +197,42 @@ function Part1RunnerPageContent() {
             boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
             textAlign: 'center',
           }}>
-            <h2 style={{
-              color: '#053365',
-              fontSize: '1.5rem',
-              fontWeight: '600',
-              marginBottom: '1rem',
-            }}>
+            <h2 
+              data-testid="part1-complete-header"
+              style={{
+                color: '#053365',
+                fontSize: '1.5rem',
+                fontWeight: '600',
+                marginBottom: '1rem',
+              }}
+            >
               Part 1 Complete!
             </h2>
             <p style={{
               color: '#6B7280',
               fontSize: '1rem',
+              marginBottom: '2rem',
             }}>
               All questions have been recorded. Evaluation is in progress.
             </p>
+            {runId && (
+              <button
+                data-testid="view-results-button"
+                onClick={() => router.push(`/runs/${runId}/result`)}
+                style={{
+                  background: '#053365',
+                  color: 'white',
+                  border: 'none',
+                  padding: '0.75rem 1.5rem',
+                  borderRadius: '8px',
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                }}
+              >
+                View Results
+              </button>
+            )}
           </div>
         )}
       </div>

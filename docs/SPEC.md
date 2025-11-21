@@ -1,9 +1,10 @@
-# BandSmith — SPEC (v1.1, canonical)
+# BandSmith — SPEC (v1.2, canonical)
 
 ## Scope (MVP, must-have)
 - BandSmith application for IELTS Speaking Parts 1–3.
 - Scores returned: Fluency & Coherence, Lexical Resource, Grammar Range & Accuracy, Pronunciation, plus overall.
 - Async evaluation; direct-to-storage (S3) uploads with pre-signed URLs.
+- Learner self-registration via UI; admin accounts are created by staff (e.g. via Django admin or management commands).
 
 ## Architecture (non-negotiable)
 - Frontend: Next.js

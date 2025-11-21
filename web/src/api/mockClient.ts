@@ -62,6 +62,7 @@ state.users.set('learner1', { id: '2', username: 'learner1', password: 'learner1
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Generate deterministic fake scores based on runId and part number
+// Returns IELTS band scores (0-9 scale with 0.5 increments, typically 4.0-9.0)
 const generateFakeScores = (runId: string, part: number): PartResult['scores'] => {
   // Deterministic hash-like function
   const hash = (str: string) => {
@@ -74,14 +75,39 @@ const generateFakeScores = (runId: string, part: number): PartResult['scores'] =
   };
   
   const seed = hash(runId + part.toString());
-  const base = (seed % 30) + 60; // Scores between 60-90
+  
+  // Generate base score between 4.0-8.5 (realistic IELTS range)
+  // Using 0.5 increments: 4.0, 4.5, 5.0, ..., 8.5
+  const baseInt = (seed % 10); // 0-9
+  const baseDecimal = ((seed * 2) % 2) * 0.5; // 0.0 or 0.5
+  const base = 4.0 + baseInt * 0.5 + baseDecimal; // 4.0 to 8.5 in 0.5 steps
+  
+  // Generate sub-scores with small variations (±0.5) from base
+  const variation1 = ((seed % 3) - 1) * 0.5; // -0.5, 0, or 0.5
+  const variation2 = (((seed * 2) % 3) - 1) * 0.5;
+  const variation3 = (((seed * 3) % 3) - 1) * 0.5;
+  const variation4 = (((seed * 4) % 3) - 1) * 0.5;
+  
+  // Clamp scores to valid IELTS range (0-9) and round to nearest 0.5
+  const clampAndRound = (score: number): number => {
+    const clamped = Math.max(0, Math.min(9, score));
+    return Math.round(clamped * 2) / 2; // Round to nearest 0.5
+  };
+  
+  const fc = clampAndRound(base + variation1);
+  const lr = clampAndRound(base + variation2);
+  const gra = clampAndRound(base + variation3);
+  const prn = clampAndRound(base + variation4);
+  
+  // Overall is average of the four sub-scores, rounded to nearest 0.5
+  const overall = clampAndRound((fc + lr + gra + prn) / 4);
   
   return {
-    fc: base + (seed % 5),
-    lr: base + ((seed * 2) % 5),
-    gra: base + ((seed * 3) % 5),
-    prn: base + ((seed * 4) % 5),
-    overall: Math.round((base * 4 + (seed % 20)) / 4),
+    fc,
+    lr,
+    gra,
+    prn,
+    overall,
   };
 };
 
@@ -246,6 +272,7 @@ const mockRunsAPI: RunsAPI = {
     const parts: PartResult[] = [];
     let latestUpdate = run.createdAt;
     
+    // Collect all completed parts with results
     for (const [partNum, partData] of run.parts.entries()) {
       if (partData.status === 'done' && partData.result) {
         parts.push(partData.result);
@@ -253,6 +280,9 @@ const mockRunsAPI: RunsAPI = {
         // (In real implementation, this would come from the backend)
       }
     }
+    
+    // Sort parts by part number
+    parts.sort((a, b) => a.n - b.n);
     
     return {
       parts,

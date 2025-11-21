@@ -3,13 +3,43 @@
 
 /// <reference types="cypress" />
 
-// Example: Custom command to login
-// Cypress.Commands.add('login', (username: string, password: string) => {
-//   cy.visit('/login');
-//   cy.get('input[type="text"]').type(username);
-//   cy.get('input[type="password"]').type(password);
-//   cy.get('button[type="submit"]').click();
-// });
+declare global {
+  namespace Cypress {
+    interface Chainable {
+      /**
+       * Login as an admin user
+       * @example cy.loginAsAdmin()
+       */
+      loginAsAdmin(): Chainable<void>;
+      
+      /**
+       * Login as a learner user
+       * @example cy.loginAsLearner()
+       */
+      loginAsLearner(): Chainable<void>;
+    }
+  }
+}
+
+Cypress.Commands.add('loginAsAdmin', () => {
+  cy.clearLocalStorage();
+  cy.visit('/login');
+  cy.get('input[type="text"]').type('admin1');
+  cy.get('input[type="password"]').type('admin1');
+  cy.get('button[type="submit"]').click();
+  // Wait for redirect
+  cy.url().should('include', '/admin/banks');
+});
+
+Cypress.Commands.add('loginAsLearner', () => {
+  cy.clearLocalStorage();
+  cy.visit('/login');
+  cy.get('input[type="text"]').type('learner1');
+  cy.get('input[type="password"]').type('learner1');
+  cy.get('button[type="submit"]').click();
+  // Wait for redirect
+  cy.url().should('include', '/runner/p1');
+});
 
 // Export empty object to make this a module
 export {};

@@ -4,11 +4,14 @@ interface QuestionCardProps {
   question: string;
   questionNumber: number;
   totalQuestions: number;
+  'data-testid'?: string;
 }
 
-export function QuestionCard({ question, questionNumber, totalQuestions }: QuestionCardProps) {
+export function QuestionCard({ question, questionNumber, totalQuestions, 'data-testid': testId }: QuestionCardProps) {
   return (
-    <div style={{
+    <div 
+      data-testid={testId}
+      style={{
       background: 'white',
       borderRadius: '12px',
       padding: '2rem',

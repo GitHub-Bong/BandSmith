@@ -1,4 +1,4 @@
-// File: C:\Users\bweil\Cursor Project 2\web\app\admin\banks\page.tsx
+// File: C:\Users\bweil\BandSmith\web\app\admin\banks\page.tsx
 import * as entry from '../../../../../app/admin/banks/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

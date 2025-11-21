@@ -1,4 +1,13 @@
-# Acceptance Criteria
+# Acceptance Criteria (v1.2)
+
+##A0. RBAC & Login
+- [ ] Learner registration:
+      - POST /auth/register creates a LEARNER user and returns {token, role, user} on success.
+      - FE /register page:
+          - Shows username, password, confirmPassword.
+          - On success, either auto-logs in OR redirects to /login with a success message.
+      - Users created via /auth/register always have role=LEARNER (cannot self-create ADMIN).
+
 
 ## A1. Direct Upload E2E
 - [ ] Backend issues pre-signed PUT with key: {userId}/{runId}/{part}.wav

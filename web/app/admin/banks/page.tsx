@@ -120,11 +120,14 @@ function BanksPageContent() {
           alignItems: 'center',
           marginBottom: '2rem',
         }}>
-          <h1 style={{
-            fontSize: '2rem',
-            fontWeight: '700',
-            color: '#1F2937',
-          }}>
+          <h1 
+            data-testid="admin-banks-header"
+            style={{
+              fontSize: '2rem',
+              fontWeight: '700',
+              color: '#1F2937',
+            }}
+          >
             Question Banks
           </h1>
           <button

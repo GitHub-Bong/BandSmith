@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run",
+    "cypress:e2e": "cypress run"
   },
   "dependencies": {
     "next": "^14.2.33",
@@ -19,7 +22,7 @@
     "@types/react-dom": "^18.2.22",
     "cypress": "^15.6.0",
     "eslint": "^8.57.0",
-    "eslint-config-next": "14.2.10",
+    "eslint-config-next": "^16.0.3",
     "typescript": "^5.4.5"
   }
 }

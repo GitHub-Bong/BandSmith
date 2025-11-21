@@ -1,9 +1,13 @@
-# API Contracts (v1.1)
+# API Contracts (v1.2)
 
 ## Auth
 POST /auth/login
 -> { "username":"...", "password":"..." }
 <- { "token":"<jwt>", "role":"ADMIN|LEARNER", "user":{"id":"...", "username":"..."} }
+
+Notes:
+- Registration ALWAYS creates a LEARNER account.
+- ADMIN users are created via internal tools (Django admin/CLI), not via this endpoint.
 
 GET /auth/me            # optional but recommended
 <- { "user":{"id":"...","username":"...","role":"ADMIN|LEARNER"} }

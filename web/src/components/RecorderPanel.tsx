@@ -77,6 +77,7 @@ export function RecorderPanel({ recorder, maxDuration = 60 }: RecorderPanelProps
 
       {/* Record/Stop Button */}
       <button
+        data-testid={recorder.isRecording ? 'stop-button' : 'record-button'}
         onClick={recorder.isRecording ? handleStopClick : handleRecordClick}
         disabled={recorder.error !== null}
         style={{

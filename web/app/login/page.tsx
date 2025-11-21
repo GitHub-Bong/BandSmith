@@ -97,6 +97,7 @@ export default function LoginPage() {
               onChange={(e) => setUsername(e.target.value)}
               required
               disabled={isSubmitting || isLoading}
+              data-testid="username-input"
               style={{
                 width: '100%',
                 padding: '0.75rem',
@@ -125,6 +126,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               disabled={isSubmitting || isLoading}
+              data-testid="password-input"
               style={{
                 width: '100%',
                 padding: '0.75rem',
@@ -140,6 +142,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting || isLoading}
+            data-testid="login-button"
             style={{
               width: '100%',
               background: '#053365',

@@ -37,6 +37,7 @@ declare namespace __next_route_internal_types__ {
     | `/test-api`
   type DynamicRoutes<T extends string = string> = 
     | `/admin/banks/${SafeSlug<T>}`
+    | `/runs/${SafeSlug<T>}/result`
 
   type RouteImpl<T> = 
     | StaticRoutes
