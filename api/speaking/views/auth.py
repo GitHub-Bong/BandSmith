@@ -2,9 +2,11 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
-from django.contrib.auth import authenticate
-from rest_framework_simplejwt.tokens import RefreshToken
-from ..serializers import UserSerializer, CustomTokenObtainPairSerializer
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from ..serializers import CustomTokenObtainPairSerializer
+from ..models import User
+from ..utils import generate_token_response
 
 
 @api_view(['POST'])
@@ -15,19 +17,78 @@ def login_view(request):
     
     if serializer.is_valid():
         user = serializer.user
-        refresh = RefreshToken.for_user(user)
-        refresh['role'] = user.role
-        
-        return Response({
-            'token': str(refresh.access_token),
-            'role': user.role,
-            'user': UserSerializer(user).data
-        }, status=status.HTTP_200_OK)
+        return Response(
+            generate_token_response(user),
+            status=status.HTTP_200_OK
+        )
     
     return Response(
         {'error': 'Invalid credentials'},
         status=status.HTTP_401_UNAUTHORIZED
     )
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def register_view(request):
+    """POST /auth/register - Register a new LEARNER user."""
+    username = request.data.get('username', '').strip()
+    password = request.data.get('password', '')
+    confirm_password = request.data.get('confirmPassword', '')
+    
+    # Validate required fields
+    if not username:
+        return Response(
+            {'error': 'Username is required'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    
+    if not password:
+        return Response(
+            {'error': 'Password is required'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    
+    # Validate password match
+    if password != confirm_password:
+        return Response(
+            {'error': 'Passwords do not match'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    
+    # Check if username already exists
+    if User.objects.filter(username=username).exists():
+        return Response(
+            {'error': 'Username already exists'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    
+    # Validate password strength
+    try:
+        validate_password(password)
+    except ValidationError as e:
+        return Response(
+            {'error': 'Password validation failed', 'details': list(e.messages)},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    
+    # Create user with LEARNER role
+    try:
+        user = User.objects.create_user(
+            username=username,
+            password=password,
+            role='LEARNER'
+        )
+        
+        return Response(
+            generate_token_response(user),
+            status=status.HTTP_201_CREATED
+        )
+    except Exception as e:
+        return Response(
+            {'error': f'Failed to create user: {str(e)}'},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
 
 
 @api_view(['GET'])

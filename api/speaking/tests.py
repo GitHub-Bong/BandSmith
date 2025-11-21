@@ -61,6 +61,119 @@ class AuthTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
 
+class RegistrationTests(TestCase):
+    """Tests for registration endpoint."""
+    
+    def setUp(self):
+        self.client = APIClient()
+        # Create an existing user for duplicate username test
+        User.objects.create_user(
+            username='existing_user',
+            password='password123',
+            role='LEARNER'
+        )
+    
+    def test_register_creates_learner_user(self):
+        """Test that POST /auth/register creates a LEARNER user and returns token."""
+        url = reverse('register')
+        data = {
+            'username': 'newuser',
+            'password': 'testpass123',
+            'confirmPassword': 'testpass123'
+        }
+        response = self.client.post(url, data, format='json')
+        
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertIn('token', response.data)
+        self.assertEqual(response.data['role'], 'LEARNER')
+        self.assertIn('user', response.data)
+        self.assertEqual(response.data['user']['username'], 'newuser')
+        self.assertEqual(response.data['user']['role'], 'LEARNER')
+        
+        # Verify user was created in database
+        user = User.objects.get(username='newuser')
+        self.assertEqual(user.role, 'LEARNER')
+        self.assertTrue(user.check_password('testpass123'))
+    
+    def test_register_duplicate_username_returns_400(self):
+        """Test that registering with existing username returns 400."""
+        url = reverse('register')
+        data = {
+            'username': 'existing_user',
+            'password': 'password123',
+            'confirmPassword': 'password123'
+        }
+        response = self.client.post(url, data, format='json')
+        
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('error', response.data)
+        self.assertIn('already exists', response.data['error'].lower())
+    
+    def test_register_password_mismatch_returns_400(self):
+        """Test that mismatched passwords return 400."""
+        url = reverse('register')
+        data = {
+            'username': 'newuser2',
+            'password': 'password123',
+            'confirmPassword': 'different_password'
+        }
+        response = self.client.post(url, data, format='json')
+        
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('error', response.data)
+        self.assertIn('do not match', response.data['error'].lower())
+    
+    def test_register_empty_username_returns_400(self):
+        """Test that empty username returns 400."""
+        url = reverse('register')
+        data = {
+            'username': '',
+            'password': 'password123',
+            'confirmPassword': 'password123'
+        }
+        response = self.client.post(url, data, format='json')
+        
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('error', response.data)
+    
+    def test_register_empty_password_returns_400(self):
+        """Test that empty password returns 400."""
+        url = reverse('register')
+        data = {
+            'username': 'newuser3',
+            'password': '',
+            'confirmPassword': ''
+        }
+        response = self.client.post(url, data, format='json')
+        
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('error', response.data)
+    
+    def test_registered_user_can_use_token_for_me_endpoint(self):
+        """Test that a user created via /auth/register can use token for /auth/me."""
+        # Register a user
+        register_url = reverse('register')
+        register_data = {
+            'username': 'registered_user',
+            'password': 'testpass123',
+            'confirmPassword': 'testpass123'
+        }
+        register_response = self.client.post(register_url, register_data, format='json')
+        
+        self.assertEqual(register_response.status_code, status.HTTP_201_CREATED)
+        token = register_response.data['token']
+        
+        # Use token to access /auth/me
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+        me_url = reverse('me')
+        me_response = self.client.get(me_url)
+        
+        self.assertEqual(me_response.status_code, status.HTTP_200_OK)
+        self.assertIn('user', me_response.data)
+        self.assertEqual(me_response.data['user']['username'], 'registered_user')
+        self.assertEqual(me_response.data['user']['role'], 'LEARNER')
+
+
 class RBACTests(TestCase):
     """Tests for Role-Based Access Control."""
     

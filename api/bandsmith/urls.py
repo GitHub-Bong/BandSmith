@@ -14,6 +14,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),  # Django admin
     path('health', health.health_check, name='health'),
     path('auth/login', auth.login_view, name='login'),
+    path('auth/register', auth.register_view, name='register'),
     path('auth/me', auth.me_view, name='me'),
     path('runs', runs.create_run, name='create-run'),
     path('runs/<uuid:run_id>/result', runs.get_result, name='get-result'),
