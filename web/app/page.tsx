@@ -1,28 +1,16 @@
 'use client';
 
-// Root page - redirects based on auth state
+// Root page - always redirects to login
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/auth/AuthContext';
 
 export default function HomePage() {
-  const { isAuthenticated, isAdmin, isLoading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading) {
-      if (isAuthenticated()) {
-        if (isAdmin()) {
-          router.push('/admin/banks');
-        } else {
-          router.push('/runner/p1');
-        }
-      } else {
-        router.push('/login');
-      }
-    }
-  }, [isAuthenticated, isAdmin, isLoading, router]);
+    router.push('/login');
+  }, [router]);
 
   return (
     <div style={{

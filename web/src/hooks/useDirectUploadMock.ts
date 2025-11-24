@@ -31,17 +31,16 @@ export function useDirectUploadMock(): UseDirectUploadMockReturn {
       // Step 1: Get upload URL
       const uploadUrlResponse = await api.runs.getUploadUrl(runId, part);
       
-      // Step 2: Simulate PUT to S3 with 5% failure rate
-      const shouldFail = Math.random() < 0.05; // 5% failure rate
+      // Step 2: Upload to S3 using presigned URL
+      const uploadResponse = await fetch(uploadUrlResponse.url, {
+        method: 'PUT',
+        headers: uploadUrlResponse.headers,
+        body: audioBlob,
+      });
       
-      if (shouldFail) {
-        // Simulate network delay before failure
-        await new Promise(resolve => setTimeout(resolve, 300));
-        throw new Error('Upload failed: Network error');
+      if (!uploadResponse.ok) {
+        throw new Error(`Upload failed: ${uploadResponse.status} ${uploadResponse.statusText}`);
       }
-      
-      // Simulate S3 PUT upload (mock - we don't actually upload)
-      await new Promise(resolve => setTimeout(resolve, 400)); // Simulate upload time
       
       // Step 3: Submit part
       await api.runs.submitPart(runId, part, uploadUrlResponse.key);

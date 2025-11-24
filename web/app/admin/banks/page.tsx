@@ -57,13 +57,15 @@ function BanksPageContent() {
       return;
     }
     try {
-      await api.admin.topics.create({ name: newTopicName });
+      const newTopic = await api.admin.topics.create({ name: newTopicName.trim() });
+      console.log('Topic created successfully:', newTopic);
       setNewTopicName('');
       setShowTopicForm(false);
-      loadData();
+      await loadData();
     } catch (err) {
       console.error('Failed to create topic:', err);
-      alert('Failed to create topic');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to create topic';
+      alert(`Error creating topic: ${errorMessage}\n\nPlease check the browser console for details.`);
     }
   };
 

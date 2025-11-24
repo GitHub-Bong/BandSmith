@@ -26,8 +26,9 @@ function Part1RunnerPageContent() {
   const [toastStatus, setToastStatus] = useState<ToastStatus>('idle');
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [hasUploaded, setHasUploaded] = useState(false);
+  const [isCreatingRun, setIsCreatingRun] = useState(false);
 
-  // Load APPROVED questions and initialize run on mount
+  // Load APPROVED questions on mount (but don't create run yet)
   useEffect(() => {
     async function initialize() {
       try {
@@ -48,16 +49,31 @@ function Part1RunnerPageContent() {
             : approvedQuestions;
           setQuestions(questionsToUse);
         }
-        
-        // Create run
-        const run = await api.runs.createRun();
-        setRunId(run.id);
       } catch (err) {
         console.error('Failed to initialize:', err);
       }
     }
     initialize();
   }, [api]);
+
+  // Create run when user starts recording for the first time
+  const handleStartRecording = async () => {
+    // If run doesn't exist yet, create it
+    if (!runId && !isCreatingRun) {
+      setIsCreatingRun(true);
+      try {
+        const run = await api.runs.createRun();
+        setRunId(run.id);
+      } catch (err) {
+        console.error('Failed to create run:', err);
+        setIsCreatingRun(false);
+        return;
+      }
+      setIsCreatingRun(false);
+    }
+    // Start recording
+    await recorder.startRecording();
+  };
 
   // Handle recording stop and upload
   useEffect(() => {
@@ -187,7 +203,12 @@ function Part1RunnerPageContent() {
               data-testid={`question-${currentQuestionIndex + 1}`}
             />
             
-            <RecorderPanel recorder={recorder} maxDuration={60} />
+            <RecorderPanel 
+              recorder={recorder} 
+              maxDuration={60}
+              disabled={isTransitioning || hasUploaded || isCreatingRun}
+              onStartRecording={handleStartRecording}
+            />
           </>
         ) : (
           <div style={{

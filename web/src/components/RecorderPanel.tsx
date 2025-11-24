@@ -8,9 +8,11 @@ import { UseRecorderReturn } from '@/hooks/useRecorder';
 interface RecorderPanelProps {
   recorder: UseRecorderReturn;
   maxDuration?: number; // in seconds, default 60
+  disabled?: boolean; // disable the record button (e.g., during transitions)
+  onStartRecording?: () => Promise<void>; // optional custom handler for starting recording
 }
 
-export function RecorderPanel({ recorder, maxDuration = 60 }: RecorderPanelProps) {
+export function RecorderPanel({ recorder, maxDuration = 60, disabled = false, onStartRecording }: RecorderPanelProps) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   useEffect(() => {
@@ -48,7 +50,11 @@ export function RecorderPanel({ recorder, maxDuration = 60 }: RecorderPanelProps
 
   const handleRecordClick = async () => {
     if (!recorder.isRecording) {
-      await recorder.startRecording();
+      if (onStartRecording) {
+        await onStartRecording();
+      } else {
+        await recorder.startRecording();
+      }
     }
   };
 
@@ -79,7 +85,7 @@ export function RecorderPanel({ recorder, maxDuration = 60 }: RecorderPanelProps
       <button
         data-testid={recorder.isRecording ? 'stop-button' : 'record-button'}
         onClick={recorder.isRecording ? handleStopClick : handleRecordClick}
-        disabled={recorder.error !== null}
+        disabled={recorder.error !== null || disabled}
         style={{
           width: '80px',
           height: '80px',
@@ -89,13 +95,13 @@ export function RecorderPanel({ recorder, maxDuration = 60 }: RecorderPanelProps
           color: 'white',
           fontSize: '1rem',
           fontWeight: '600',
-          cursor: recorder.error ? 'not-allowed' : 'pointer',
-          opacity: recorder.error ? 0.5 : 1,
+          cursor: (recorder.error || disabled) ? 'not-allowed' : 'pointer',
+          opacity: (recorder.error || disabled) ? 0.5 : 1,
           transition: 'all 0.2s',
           boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
         }}
         onMouseEnter={(e) => {
-          if (!recorder.error) {
+          if (!recorder.error && !disabled) {
             e.currentTarget.style.transform = 'scale(1.05)';
           }
         }}

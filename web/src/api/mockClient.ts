@@ -12,11 +12,15 @@ import type {
   BankItemsAPI,
   LoginCredentials,
   LoginResponse,
+  RegisterRequest,
+  RegisterResponse,
   CreateRunResponse,
   GetUploadUrlResponse,
   SubmitPartResponse,
   GetResultResponse,
   PartResult,
+  UserRun,
+  UserStats,
   Topic,
   CreateTopicRequest,
   UpdateTopicRequest,
@@ -171,6 +175,53 @@ const mockAuthAPI: AuthAPI = {
       },
     };
   },
+
+  async register(payload: RegisterRequest): Promise<RegisterResponse> {
+    await delay(300); // Simulate network delay
+    
+    // Validate password match
+    if (payload.password !== payload.confirmPassword) {
+      throw new Error('Passwords do not match');
+    }
+    
+    // Check if username already exists
+    if (state.users.has(payload.username)) {
+      throw new Error('Username already exists');
+    }
+    
+    // Validate username is non-empty
+    if (!payload.username || payload.username.trim() === '') {
+      throw new Error('Username is required');
+    }
+    
+    // Validate password is non-empty
+    if (!payload.password || payload.password.trim() === '') {
+      throw new Error('Password is required');
+    }
+    
+    // Create new LEARNER user
+    const userId = `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    const user = { 
+      id: userId, 
+      username: payload.username.trim(), 
+      password: payload.password 
+    };
+    state.users.set(payload.username.trim(), user);
+    
+    // Generate token
+    const token = `mock_token_${user.id}_${Date.now()}`;
+    state.tokens.set(token, user.id);
+    
+    return {
+      token,
+      role: 'LEARNER',
+      user: {
+        id: user.id,
+        username: user.username,
+        role: 'LEARNER',
+      },
+    };
+  },
 };
 
 // Mock Runs API
@@ -287,6 +338,199 @@ const mockRunsAPI: RunsAPI = {
     return {
       parts,
       updatedAt: latestUpdate,
+    };
+  },
+
+  async getUserRuns(): Promise<UserRun[]> {
+    await delay(150); // Simulate network delay
+    
+    const userRuns: UserRun[] = [];
+    
+    // Get all runs and filter those with completed parts
+    for (const [runId, run] of state.runs.entries()) {
+      const completedParts = Array.from(run.parts.values()).filter(
+        p => p.status === 'done' && p.result
+      );
+      
+      if (completedParts.length > 0) {
+        // Calculate average overall score from all completed parts
+        const overallScores = completedParts.map(p => p.result!.scores.overall);
+        const avgOverall = overallScores.reduce((sum, score) => sum + score, 0) / overallScores.length;
+        
+        userRuns.push({
+          id: runId,
+          createdAt: run.createdAt,
+          status: run.status,
+          overallScore: Math.round(avgOverall * 10) / 10, // Round to 1 decimal
+          partsCompleted: completedParts.length,
+        });
+      }
+    }
+    
+    // Sort by most recent first
+    userRuns.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    
+    return userRuns;
+  },
+
+  async getUserStats(): Promise<UserStats> {
+    await delay(200); // Simulate network delay
+    
+    const allResults: PartResult[] = [];
+    const now = new Date();
+    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const recentResults: PartResult[] = [];
+    const chartData: { date: string; score: number; runId: string; runDate: Date }[] = [];
+    
+    // Collect all completed results
+    for (const [runId, run] of state.runs.entries()) {
+      const runDate = new Date(run.createdAt);
+      
+      for (const [partNum, partData] of run.parts.entries()) {
+        if (partData.status === 'done' && partData.result) {
+          allResults.push(partData.result);
+          
+          if (runDate >= thirtyDaysAgo) {
+            recentResults.push(partData.result);
+          }
+        }
+      }
+      
+      // Add to chart data if has completed parts
+      const completedParts = Array.from(run.parts.values()).filter(
+        p => p.status === 'done' && p.result
+      );
+      
+      if (completedParts.length > 0 && runDate >= thirtyDaysAgo) {
+        const overallScores = completedParts.map(p => p.result!.scores.overall);
+        const avgOverall = overallScores.reduce((sum, score) => sum + score, 0) / overallScores.length;
+        
+        chartData.push({
+          date: runDate.toISOString().split('T')[0],
+          score: Math.round(avgOverall * 10) / 10,
+          runId,
+          runDate,
+        });
+      }
+    }
+    
+    // Calculate aggregates
+    const totalTests = new Set(
+      Array.from(state.runs.entries())
+        .filter(([_, run]) => Array.from(run.parts.values()).some(p => p.status === 'done'))
+        .map(([runId]) => runId)
+    ).size;
+    
+    const calculateAverage = (results: PartResult[]) => {
+      if (results.length === 0) {
+        return { fc: 0, lr: 0, gra: 0, prn: 0, overall: 0 };
+      }
+      
+      const sum = results.reduce(
+        (acc, r) => ({
+          fc: acc.fc + r.scores.fc,
+          lr: acc.lr + r.scores.lr,
+          gra: acc.gra + r.scores.gra,
+          prn: acc.prn + r.scores.prn,
+          overall: acc.overall + r.scores.overall,
+        }),
+        { fc: 0, lr: 0, gra: 0, prn: 0, overall: 0 }
+      );
+      
+      return {
+        fc: Math.round((sum.fc / results.length) * 10) / 10,
+        lr: Math.round((sum.lr / results.length) * 10) / 10,
+        gra: Math.round((sum.gra / results.length) * 10) / 10,
+        prn: Math.round((sum.prn / results.length) * 10) / 10,
+        overall: Math.round((sum.overall / results.length) * 10) / 10,
+      };
+    };
+    
+    const calculateBest = (results: PartResult[]) => {
+      if (results.length === 0) {
+        return { fc: 0, lr: 0, gra: 0, prn: 0, overall: 0 };
+      }
+      
+      return {
+        fc: Math.max(...results.map(r => r.scores.fc)),
+        lr: Math.max(...results.map(r => r.scores.lr)),
+        gra: Math.max(...results.map(r => r.scores.gra)),
+        prn: Math.max(...results.map(r => r.scores.prn)),
+        overall: Math.max(...results.map(r => r.scores.overall)),
+      };
+    };
+    
+    const averageScores = calculateAverage(allResults);
+    const bestScores = calculateBest(allResults);
+    const recentAverages = calculateAverage(recentResults);
+    
+    // Calculate improvement (mock)
+    const improvement = recentResults.length > 0 ? {
+      fc: Math.round((Math.random() - 0.5) * 10) / 10,
+      lr: Math.round((Math.random() - 0.5) * 10) / 10,
+      gra: Math.round((Math.random() - 0.5) * 10) / 10,
+      prn: Math.round((Math.random() - 0.5) * 10) / 10,
+      overall: Math.round((Math.random() - 0.5) * 10) / 10,
+    } : null;
+    
+    // Calculate streak
+    const practiceDates = new Set(
+      Array.from(state.runs.entries())
+        .filter(([_, run]) => Array.from(run.parts.values()).some(p => p.status === 'done'))
+        .map(([_, run]) => new Date(run.createdAt).toISOString().split('T')[0])
+    );
+    
+    const sortedDates = Array.from(practiceDates).sort().reverse();
+    let currentStreak = 0;
+    const todayStr = now.toISOString().split('T')[0];
+    let checkDate = new Date(now);
+    
+    while (true) {
+      const dateStr = checkDate.toISOString().split('T')[0];
+      if (sortedDates.includes(dateStr)) {
+        currentStreak++;
+        checkDate = new Date(checkDate.getTime() - 24 * 60 * 60 * 1000);
+      } else if (dateStr === todayStr && currentStreak === 0) {
+        // If today hasn't been practiced yet, start from yesterday
+        checkDate = new Date(checkDate.getTime() - 24 * 60 * 60 * 1000);
+      } else {
+        break;
+      }
+    }
+    
+    // Build practice calendar
+    const practiceCalendar = [];
+    for (let i = 29; i >= 0; i--) {
+      const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+      const dateStr = date.toISOString().split('T')[0];
+      practiceCalendar.push({
+        date: dateStr,
+        practiced: practiceDates.has(dateStr),
+      });
+    }
+    
+    const practicesLast30Days = Array.from(practiceDates).filter(
+      dateStr => new Date(dateStr) >= thirtyDaysAgo
+    ).length;
+    
+    // Sort and format chart data
+    const formattedChartData = chartData
+      .sort((a, b) => a.runDate.getTime() - b.runDate.getTime())
+      .map(({ date, score }) => ({ date, score }));
+    
+    return {
+      totalTests,
+      averageScores,
+      bestScores,
+      recentAverages,
+      improvement,
+      chartData: formattedChartData,
+      streak: {
+        currentStreak,
+        longestStreak: Math.max(currentStreak, sortedDates.length > 0 ? 3 : 0), // Mock
+        practicesLast30Days,
+        practiceCalendar,
+      },
     };
   },
 };

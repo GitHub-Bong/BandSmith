@@ -12,6 +12,7 @@ import { PartScoresCard } from '@/components/PartScoresCard';
 import type { GetResultResponse, PartResult } from '@/api/contracts';
 
 const POLL_INTERVAL_MS = 2000; // 2 seconds
+const MAX_POLL_TIME_MS = 5 * 60 * 1000; // 5 minutes max polling time
 
 function ResultPageContent() {
   const params = useParams();
@@ -25,14 +26,15 @@ function ResultPageContent() {
   const [error, setError] = useState<string | null>(null);
   const [isPolling, setIsPolling] = useState(false);
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
+  const pollStartTimeRef = useRef<number | null>(null);
 
   // Check if result is complete (has at least one part with scores)
   const isComplete = useCallback((result: GetResultResponse | null): boolean => {
     if (!result || result.parts.length === 0) {
       return false;
     }
-    // Consider complete if we have at least one part with scores
-    return result.parts.some(part => part.scores && part.scores.overall > 0);
+    // Consider complete if we have at least one part with scores (even if overall is 0)
+    return result.parts.some(part => part.scores && typeof part.scores.overall === 'number');
   }, []);
 
   // Stop polling
@@ -42,6 +44,7 @@ function ResultPageContent() {
       pollingRef.current = null;
     }
     setIsPolling(false);
+    pollStartTimeRef.current = null;
   }, []);
 
   // Fetch result
@@ -68,8 +71,17 @@ function ResultPageContent() {
     }
     
     setIsPolling(true);
+    pollStartTimeRef.current = Date.now();
+    
     pollingRef.current = setInterval(async () => {
       try {
+        // Check if we've exceeded max polling time
+        if (pollStartTimeRef.current && Date.now() - pollStartTimeRef.current > MAX_POLL_TIME_MS) {
+          stopPolling();
+          setError('Evaluation is taking longer than expected. Please check back later or contact support.');
+          return;
+        }
+        
         const data = await fetchResult();
         // Stop polling if we have complete results
         if (isComplete(data)) {
@@ -241,12 +253,29 @@ function ResultPageContent() {
             marginBottom: '2rem',
           }}>
             <div style={{
+              color: '#053365',
+              fontSize: '1.25rem',
+              fontWeight: '600',
+              marginBottom: '1rem',
+            }}>
+              Evaluating your answers…
+            </div>
+            <div style={{
               color: '#6B7280',
               fontSize: '0.875rem',
-              fontStyle: 'italic',
+              marginBottom: '1rem',
             }}>
               Still processing, please wait…
             </div>
+            {pollStartTimeRef.current && (
+              <div style={{
+                color: '#9CA3AF',
+                fontSize: '0.75rem',
+                fontStyle: 'italic',
+              }}>
+                This may take a few minutes. The page will update automatically when results are ready.
+              </div>
+            )}
           </div>
         )}
 
@@ -305,6 +334,21 @@ function ResultPageContent() {
             {result.parts.map((part) => (
               <PartScoresCard key={part.n} partResult={part} />
             ))}
+          </div>
+        )}
+
+        {/* Show results even if polling (partial results) */}
+        {!loading && !error && hasResults && isPolling && (
+          <div style={{
+            marginTop: '1rem',
+            padding: '1rem',
+            background: '#FEF3C7',
+            borderRadius: '8px',
+            color: '#92400E',
+            fontSize: '0.875rem',
+            textAlign: 'center',
+          }}>
+            Some results are available. Still waiting for remaining parts...
           </div>
         )}
 
@@ -367,4 +411,5 @@ export default function ResultPage() {
     </ProtectedRoute>
   );
 }
+
 

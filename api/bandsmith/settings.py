@@ -117,7 +117,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Kuala_Lumpur'  # Malaysia timezone
 
 USE_I18N = True
 
@@ -168,4 +168,21 @@ CORS_ALLOWED_ORIGINS = [
 ]
 
 CORS_ALLOW_CREDENTIALS = True
+
+# Celery Configuration
+CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://redis:6379/0')
+CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND', 'redis://redis:6379/1')
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = TIME_ZONE
+
+# S3/MinIO Configuration
+S3_ENDPOINT_URL = os.getenv('S3_ENDPOINT_URL', 'http://minio:9000')  # Internal Docker network URL
+S3_EXTERNAL_ENDPOINT_URL = os.getenv('S3_EXTERNAL_ENDPOINT_URL', 'http://localhost:9000')  # External URL for presigned URLs
+S3_ACCESS_KEY = os.getenv('S3_ACCESS_KEY', 'minioadmin')
+S3_SECRET_KEY = os.getenv('S3_SECRET_KEY', 'minioadmin')
+S3_BUCKET_NAME = os.getenv('S3_BUCKET_NAME', 'bandsmith-audio')
+S3_USE_SSL = os.getenv('S3_USE_SSL', 'False') == 'True'
+MAX_AUDIO_MB = int(os.getenv('MAX_AUDIO_MB', '10'))
 

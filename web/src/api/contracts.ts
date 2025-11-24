@@ -7,6 +7,12 @@ export interface LoginCredentials {
   password: string;
 }
 
+export interface RegisterRequest {
+  username: string;
+  password: string;
+  confirmPassword: string;
+}
+
 export type UserRole = 'ADMIN' | 'LEARNER';
 
 export interface LoginResponse {
@@ -15,6 +21,16 @@ export interface LoginResponse {
   user: {
     id: string;
     username: string;
+  };
+}
+
+export interface RegisterResponse {
+  token: string;
+  role: 'LEARNER';
+  user: {
+    id: string;
+    username: string;
+    role: 'LEARNER';
   };
 }
 
@@ -74,6 +90,50 @@ export interface GetResultResponse {
   updatedAt: string;
 }
 
+// User Profile API
+export interface UserRun {
+  id: string;
+  createdAt: string;
+  status: string;
+  overallScore: number;
+  partsCompleted: number;
+}
+
+export interface Scores {
+  fc: number;
+  lr: number;
+  gra: number;
+  prn: number;
+  overall: number;
+}
+
+export interface ChartDataPoint {
+  date: string;
+  score: number;
+}
+
+export interface PracticeCalendarDay {
+  date: string;
+  practiced: boolean;
+}
+
+export interface StreakData {
+  currentStreak: number;
+  longestStreak: number;
+  practicesLast30Days: number;
+  practiceCalendar: PracticeCalendarDay[];
+}
+
+export interface UserStats {
+  totalTests: number;
+  averageScores: Scores;
+  bestScores: Scores;
+  recentAverages: Scores;
+  improvement: Scores | null;
+  chartData: ChartDataPoint[];
+  streak: StreakData;
+}
+
 // Eval API (internal, but exposed for type safety)
 export interface EvalRequest {
   attemptId: string;
@@ -95,6 +155,7 @@ export interface EvalResponse {
 // API Interfaces
 export interface AuthAPI {
   login(creds: LoginCredentials): Promise<LoginResponse>;
+  register(payload: RegisterRequest): Promise<RegisterResponse>;
 }
 
 export interface RunsAPI {
@@ -102,6 +163,8 @@ export interface RunsAPI {
   getUploadUrl(runId: string, part: number): Promise<GetUploadUrlResponse>;
   submitPart(runId: string, part: number, key: string): Promise<SubmitPartResponse>;
   getResult(runId: string): Promise<GetResultResponse>;
+  getUserRuns(): Promise<UserRun[]>;
+  getUserStats(): Promise<UserStats>;
 }
 
 export interface EvalAPI {
@@ -113,16 +176,19 @@ export interface EvalAPI {
 export interface Topic {
   id: string;
   name: string;
+  description?: string;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface CreateTopicRequest {
   name: string;
+  description?: string;
 }
 
 export interface UpdateTopicRequest {
   name: string;
+  description?: string;
 }
 
 // Admin API - Bank Items

@@ -5,8 +5,9 @@
 
 import React, { createContext, useContext, ReactNode } from 'react';
 import type { API } from './contracts';
+import { getApiMode } from './config';
 import { mockAPI } from './mockClient';
-// import { realAPI } from './realClient'; // Uncomment when REAL is implemented
+import { realAPI } from './realClient';
 
 const ApiContext = createContext<API | null>(null);
 
@@ -15,11 +16,11 @@ interface ApiProviderProps {
 }
 
 export function ApiProvider({ children }: ApiProviderProps) {
-  const apiMode = process.env.NEXT_PUBLIC_API_MODE || 'MOCK';
+  const apiMode = getApiMode();
   
   const api: API = apiMode === 'MOCK' 
     ? mockAPI
-    : mockAPI; // TODO: Replace with realAPI when implemented
+    : realAPI;
   
   return (
     <ApiContext.Provider value={api}>

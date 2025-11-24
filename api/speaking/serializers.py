@@ -55,14 +55,24 @@ class BankItemSerializer(serializers.ModelSerializer):
     
     def create(self, validated_data):
         topic_id = validated_data.pop('topic_id')
-        topic = Topic.objects.get(id=topic_id)
+        try:
+            topic = Topic.objects.get(id=topic_id)
+        except Topic.DoesNotExist:
+            raise serializers.ValidationError({
+                'topic_id': f'Topic with id {topic_id} does not exist.'
+            })
         validated_data['topic'] = topic
         return super().create(validated_data)
     
     def update(self, instance, validated_data):
         if 'topic_id' in validated_data:
             topic_id = validated_data.pop('topic_id')
-            topic = Topic.objects.get(id=topic_id)
+            try:
+                topic = Topic.objects.get(id=topic_id)
+            except Topic.DoesNotExist:
+                raise serializers.ValidationError({
+                    'topic_id': f'Topic with id {topic_id} does not exist.'
+                })
             validated_data['topic'] = topic
         return super().update(instance, validated_data)
 
@@ -86,3 +96,60 @@ class RunResultSerializer(serializers.Serializer):
     parts = PartResultSerializer(many=True)
     updatedAt = serializers.DateTimeField()
 
+
+class UserRunSerializer(serializers.Serializer):
+    """Serializer for user run in GET /users/me/runs response."""
+    id = serializers.CharField()
+    createdAt = serializers.CharField()
+    status = serializers.CharField()
+    overallScore = serializers.FloatField()
+    partsCompleted = serializers.IntegerField()
+
+
+class ScoresSerializer(serializers.Serializer):
+    """Serializer for score breakdown."""
+    fc = serializers.FloatField()
+    lr = serializers.FloatField()
+    gra = serializers.FloatField()
+    prn = serializers.FloatField()
+    overall = serializers.FloatField()
+
+
+class ImprovementSerializer(serializers.Serializer):
+    """Serializer for improvement metrics."""
+    fc = serializers.FloatField()
+    lr = serializers.FloatField()
+    gra = serializers.FloatField()
+    prn = serializers.FloatField()
+    overall = serializers.FloatField()
+
+
+class ChartDataPointSerializer(serializers.Serializer):
+    """Serializer for chart data point."""
+    date = serializers.CharField()
+    score = serializers.FloatField()
+
+
+class PracticeCalendarDaySerializer(serializers.Serializer):
+    """Serializer for practice calendar day."""
+    date = serializers.CharField()
+    practiced = serializers.BooleanField()
+
+
+class StreakDataSerializer(serializers.Serializer):
+    """Serializer for streak information."""
+    currentStreak = serializers.IntegerField()
+    longestStreak = serializers.IntegerField()
+    practicesLast30Days = serializers.IntegerField()
+    practiceCalendar = PracticeCalendarDaySerializer(many=True)
+
+
+class UserStatsSerializer(serializers.Serializer):
+    """Serializer for GET /users/me/stats response."""
+    totalTests = serializers.IntegerField()
+    averageScores = ScoresSerializer()
+    bestScores = ScoresSerializer()
+    recentAverages = ScoresSerializer()
+    improvement = ImprovementSerializer(allow_null=True)
+    chartData = ChartDataPointSerializer(many=True)
+    streak = StreakDataSerializer()

@@ -3,6 +3,7 @@
 // Login page: username/password form
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/auth/AuthContext';
 import { BandSmithLogo } from '@/components/BandSmithLogo';
 
@@ -162,6 +163,30 @@ export default function LoginPage() {
 
         <div style={{
           marginTop: '2rem',
+          textAlign: 'center',
+        }}>
+          <p style={{
+            color: '#6B7280',
+            fontSize: '0.875rem',
+            margin: 0,
+            marginBottom: '1rem',
+          }}>
+            Don't have an account?{' '}
+            <Link
+              href="/register"
+              style={{
+                color: '#053365',
+                fontWeight: '600',
+                textDecoration: 'none',
+              }}
+            >
+              Create an account
+            </Link>
+          </p>
+        </div>
+
+        <div style={{
+          marginTop: '1rem',
           padding: '1rem',
           background: '#F3F4F6',
           borderRadius: '6px',

@@ -1,8 +1,9 @@
 from django.test import TestCase
 from django.urls import reverse
+from unittest.mock import patch, MagicMock
 from rest_framework.test import APIClient
 from rest_framework import status
-from .models import User, Topic, BankItem, Run
+from .models import User, Topic, BankItem, Run, PartAttempt, EvaluationResult
 
 
 class AuthTests(TestCase):
@@ -263,6 +264,300 @@ class RunsTests(TestCase):
         """Test that GET /runs/{id}/result requires authentication."""
         run = Run.objects.create(user=self.learner_user, status='PENDING')
         url = reverse('get-result', kwargs={'run_id': run.id})
+        response = self.client.get(url)
+        
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+    
+    @patch('speaking.views.runs.ensure_bucket_exists')
+    @patch('speaking.views.runs.generate_presigned_put')
+    def test_get_upload_url_returns_presigned_url(self, mock_presigned, mock_bucket):
+        """Test that POST /runs/{id}/parts/{n}/upload-url returns presigned URL."""
+        mock_bucket.return_value = True
+        mock_presigned.return_value = {
+            'url': 'https://s3.example.com/upload',
+            'headers': {'Content-Type': 'audio/wav'},
+            'key': 'u/user-id/r/run-id/p/1.wav'
+        }
+        
+        self.client.force_authenticate(user=self.learner_user)
+        run = Run.objects.create(user=self.learner_user, status='PENDING')
+        
+        url = reverse('get-upload-url', kwargs={'run_id': run.id, 'part_number': 1})
+        response = self.client.post(url)
+        
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('url', response.data)
+        self.assertIn('headers', response.data)
+        self.assertIn('key', response.data)
+        self.assertEqual(response.data['headers']['Content-Type'], 'audio/wav')
+        mock_presigned.assert_called_once()
+    
+    def test_get_upload_url_validates_part_number(self):
+        """Test that upload-url validates part_number is 1-3."""
+        self.client.force_authenticate(user=self.learner_user)
+        run = Run.objects.create(user=self.learner_user, status='PENDING')
+        
+        # Test invalid part number
+        url = reverse('get-upload-url', kwargs={'run_id': run.id, 'part_number': 4})
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+    
+    def test_get_upload_url_enforces_ownership(self):
+        """Test that upload-url enforces run ownership."""
+        self.client.force_authenticate(user=self.learner_user)
+        other_user = User.objects.create_user(username='other', password='other', role='LEARNER')
+        run = Run.objects.create(user=other_user, status='PENDING')
+        
+        url = reverse('get-upload-url', kwargs={'run_id': run.id, 'part_number': 1})
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+    
+    @patch('speaking.views.runs.score_audio')
+    def test_submit_part_creates_part_attempt(self, mock_score_task):
+        """Test that POST /runs/{id}/parts/{n}/submit creates PartAttempt and enqueues task."""
+        mock_score_task.delay = MagicMock()
+        
+        self.client.force_authenticate(user=self.learner_user)
+        run = Run.objects.create(user=self.learner_user, status='PENDING')
+        
+        url = reverse('submit-part', kwargs={'run_id': run.id, 'part_number': 1})
+        data = {'key': f'u/{self.learner_user.id}/r/{run.id}/p/1.wav'}
+        response = self.client.post(url, data, format='json')
+        
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['status'], 'queued')
+        self.assertIn('attemptId', response.data)
+        
+        # Verify PartAttempt was created
+        part_attempt = PartAttempt.objects.get(run=run, part_number=1)
+        self.assertEqual(part_attempt.status, 'QUEUED')
+        self.assertEqual(part_attempt.object_key, data['key'])
+        
+        # Verify task was enqueued
+        mock_score_task.delay.assert_called_once_with(str(part_attempt.id))
+    
+    def test_submit_part_validates_key(self):
+        """Test that submit-part validates key is provided."""
+        self.client.force_authenticate(user=self.learner_user)
+        run = Run.objects.create(user=self.learner_user, status='PENDING')
+        
+        url = reverse('submit-part', kwargs={'run_id': run.id, 'part_number': 1})
+        response = self.client.post(url, {}, format='json')
+        
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('key', str(response.data))
+    
+    def test_submit_part_enforces_ownership(self):
+        """Test that submit-part enforces run ownership."""
+        self.client.force_authenticate(user=self.learner_user)
+        other_user = User.objects.create_user(username='other', password='other', role='LEARNER')
+        run = Run.objects.create(user=other_user, status='PENDING')
+        
+        url = reverse('submit-part', kwargs={'run_id': run.id, 'part_number': 1})
+        data = {'key': f'u/{other_user.id}/r/{run.id}/p/1.wav'}
+        response = self.client.post(url, data, format='json')
+        
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+    
+    @patch('speaking.tasks.score')
+    @patch('speaking.tasks.generate_presigned_get')
+    def test_score_audio_task_creates_evaluation_result(self, mock_presigned, mock_score):
+        """Test that score_audio task creates EvaluationResult."""
+        from speaking.tasks import score_audio
+        
+        mock_presigned.return_value = 'https://s3.example.com/audio.wav'
+        mock_score.return_value = {
+            'fluency_coherence': 7.0,
+            'lexical_resource': 6.5,
+            'grammatical_range_accuracy': 6.0,
+            'pronunciation': 6.5,
+            'overall': 6.5,
+            'tips': ['Test tip']
+        }
+        
+        run = Run.objects.create(user=self.learner_user, status='PENDING')
+        part_attempt = PartAttempt.objects.create(
+            run=run,
+            part_number=1,
+            object_key='test-key.wav',
+            status='QUEUED'
+        )
+        
+        # Execute task synchronously
+        score_audio(str(part_attempt.id))
+        
+        # Refresh from DB
+        part_attempt.refresh_from_db()
+        self.assertEqual(part_attempt.status, 'DONE')
+        
+        # Verify EvaluationResult was created
+        result = EvaluationResult.objects.get(part_attempt=part_attempt)
+        self.assertEqual(result.fc, 7.0)
+        self.assertEqual(result.lr, 6.5)
+        self.assertEqual(result.gra, 6.0)
+        self.assertEqual(result.prn, 6.5)
+        self.assertEqual(result.overall, 6.5)
+        self.assertEqual(result.tips, ['Test tip'])
+    
+    def test_get_user_runs_returns_completed_runs(self):
+        """Test that GET /users/me/runs returns user's runs with scores."""
+        self.client.force_authenticate(user=self.learner_user)
+        
+        # Create a run with evaluation result
+        run = Run.objects.create(user=self.learner_user, status='COMPLETED')
+        part_attempt = PartAttempt.objects.create(
+            run=run,
+            part_number=1,
+            object_key='test-key.wav',
+            status='DONE'
+        )
+        EvaluationResult.objects.create(
+            part_attempt=part_attempt,
+            fc=7.0,
+            lr=6.5,
+            gra=6.0,
+            prn=6.5,
+            overall=6.5,
+            tips=['Test tip']
+        )
+        
+        url = reverse('get-user-runs')
+        response = self.client.get(url)
+        
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]['id'], str(run.id))
+        self.assertEqual(response.data[0]['overallScore'], 6.5)
+        self.assertEqual(response.data[0]['partsCompleted'], 1)
+        self.assertIn('createdAt', response.data[0])
+        self.assertIn('status', response.data[0])
+    
+    def test_get_user_runs_excludes_incomplete_runs(self):
+        """Test that GET /users/me/runs excludes runs without evaluation results."""
+        self.client.force_authenticate(user=self.learner_user)
+        
+        # Create a run without evaluation result
+        Run.objects.create(user=self.learner_user, status='PENDING')
+        
+        url = reverse('get-user-runs')
+        response = self.client.get(url)
+        
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 0)
+    
+    def test_get_user_runs_requires_authentication(self):
+        """Test that GET /users/me/runs requires authentication."""
+        url = reverse('get-user-runs')
+        response = self.client.get(url)
+        
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+    
+    def test_get_user_runs_only_returns_own_runs(self):
+        """Test that GET /users/me/runs only returns authenticated user's runs."""
+        self.client.force_authenticate(user=self.learner_user)
+        
+        # Create another user with a run
+        other_user = User.objects.create_user(username='other', password='other', role='LEARNER')
+        other_run = Run.objects.create(user=other_user, status='COMPLETED')
+        other_attempt = PartAttempt.objects.create(
+            run=other_run,
+            part_number=1,
+            object_key='test-key.wav',
+            status='DONE'
+        )
+        EvaluationResult.objects.create(
+            part_attempt=other_attempt,
+            fc=7.0,
+            lr=6.5,
+            gra=6.0,
+            prn=6.5,
+            overall=6.5,
+            tips=['Test tip']
+        )
+        
+        url = reverse('get-user-runs')
+        response = self.client.get(url)
+        
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 0)
+    
+    def test_get_user_stats_returns_statistics(self):
+        """Test that GET /users/me/stats returns user statistics."""
+        self.client.force_authenticate(user=self.learner_user)
+        
+        # Create runs with evaluation results
+        run1 = Run.objects.create(user=self.learner_user, status='COMPLETED')
+        part1 = PartAttempt.objects.create(
+            run=run1,
+            part_number=1,
+            object_key='test-key1.wav',
+            status='DONE'
+        )
+        EvaluationResult.objects.create(
+            part_attempt=part1,
+            fc=7.0,
+            lr=6.5,
+            gra=6.0,
+            prn=6.5,
+            overall=6.5,
+            tips=['Test tip']
+        )
+        
+        run2 = Run.objects.create(user=self.learner_user, status='COMPLETED')
+        part2 = PartAttempt.objects.create(
+            run=run2,
+            part_number=1,
+            object_key='test-key2.wav',
+            status='DONE'
+        )
+        EvaluationResult.objects.create(
+            part_attempt=part2,
+            fc=8.0,
+            lr=7.5,
+            gra=7.0,
+            prn=7.5,
+            overall=7.5,
+            tips=['Test tip 2']
+        )
+        
+        url = reverse('get-user-stats')
+        response = self.client.get(url)
+        
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['totalTests'], 2)
+        self.assertIn('averageScores', response.data)
+        self.assertIn('bestScores', response.data)
+        self.assertIn('recentAverages', response.data)
+        self.assertIn('chartData', response.data)
+        self.assertIn('streak', response.data)
+        
+        # Verify average scores
+        self.assertEqual(response.data['averageScores']['overall'], 7.0)
+        
+        # Verify best scores
+        self.assertEqual(response.data['bestScores']['overall'], 7.5)
+        
+        # Verify streak data structure
+        self.assertIn('currentStreak', response.data['streak'])
+        self.assertIn('longestStreak', response.data['streak'])
+        self.assertIn('practicesLast30Days', response.data['streak'])
+        self.assertIn('practiceCalendar', response.data['streak'])
+    
+    def test_get_user_stats_empty_for_new_user(self):
+        """Test that GET /users/me/stats returns zeros for new user."""
+        self.client.force_authenticate(user=self.learner_user)
+        
+        url = reverse('get-user-stats')
+        response = self.client.get(url)
+        
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['totalTests'], 0)
+        self.assertEqual(response.data['averageScores']['overall'], 0)
+        self.assertEqual(response.data['streak']['currentStreak'], 0)
+    
+    def test_get_user_stats_requires_authentication(self):
+        """Test that GET /users/me/stats requires authentication."""
+        url = reverse('get-user-stats')
         response = self.client.get(url)
         
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)

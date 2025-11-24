@@ -58,10 +58,23 @@ services:
       DB_PORT: 5432
       SECRET_KEY: ${SECRET_KEY:-django-insecure-dev-key-change-in-production}
       DEBUG: ${DEBUG:-True}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/1}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://minio:9000}
+      S3_EXTERNAL_ENDPOINT_URL: ${S3_EXTERNAL_ENDPOINT_URL:-http://localhost:9000}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-bandsmith-audio}
+      S3_USE_SSL: ${S3_USE_SSL:-False}
+      MAX_AUDIO_MB: ${MAX_AUDIO_MB:-10}
     ports:
       - "8000:8000"
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
         condition: service_healthy
     volumes:
       - ../api:/app
@@ -70,6 +83,39 @@ services:
       sh -c "python manage.py makemigrations &&
              python manage.py migrate &&
              python manage.py runserver 0.0.0.0:8000"
+
+  worker:
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    container_name: bandsmith-worker
+    environment:
+      DB_NAME: ${DB_NAME:-bandsmith}
+      DB_USER: ${DB_USER:-bandsmith}
+      DB_PASSWORD: ${DB_PASSWORD:-bandsmith}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      SECRET_KEY: ${SECRET_KEY:-django-insecure-dev-key-change-in-production}
+      DEBUG: ${DEBUG:-True}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/1}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://minio:9000}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-bandsmith-audio}
+      S3_USE_SSL: ${S3_USE_SSL:-False}
+      MAX_AUDIO_MB: ${MAX_AUDIO_MB:-10}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    volumes:
+      - ../api:/app
+    working_dir: /app
+    command: celery -A bandsmith worker -l info
 
 volumes:
   postgres_data:

@@ -5,7 +5,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApi } from '@/api/provider';
-import type { LoginCredentials, LoginResponse, UserRole } from '@/api/contracts';
+import type { LoginCredentials, LoginResponse, RegisterRequest, RegisterResponse, UserRole } from '@/api/contracts';
 
 interface AuthState {
   token: string | null;
@@ -16,6 +16,7 @@ interface AuthState {
 
 interface AuthContextType extends AuthState {
   login: (creds: LoginCredentials) => Promise<void>;
+  register: (payload: RegisterRequest) => Promise<void>;
   logout: () => void;
   isAdmin: () => boolean;
   isAuthenticated: () => boolean;
@@ -56,33 +57,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Shared function to set auth state and redirect
+  const setAuthStateAndRedirect = (response: LoginResponse | RegisterResponse) => {
+    const authData = {
+      token: response.token,
+      role: response.role,
+      user: response.user,
+    };
+    
+    setState({
+      token: authData.token,
+      role: authData.role,
+      user: authData.user,
+      isLoading: false,
+    });
+    
+    // Store in localStorage
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
+    
+    // Redirect based on role
+    if (authData.role === 'ADMIN') {
+      router.push('/admin/banks');
+    } else {
+      router.push('/runner/p1');
+    }
+  };
+
   const login = async (creds: LoginCredentials) => {
     try {
       const response: LoginResponse = await api.auth.login(creds);
-      const authData = {
-        token: response.token,
-        role: response.role,
-        user: response.user,
-      };
-      
-      setState({
-        token: authData.token,
-        role: authData.role,
-        user: authData.user,
-        isLoading: false,
-      });
-      
-      // Store in localStorage
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
-      
-      // Redirect based on role
-      if (authData.role === 'ADMIN') {
-        router.push('/admin/banks');
-      } else {
-        router.push('/runner/p1');
-      }
+      setAuthStateAndRedirect(response);
     } catch (err) {
       console.error('Login failed:', err);
+      throw err;
+    }
+  };
+
+  const register = async (payload: RegisterRequest) => {
+    try {
+      const response: RegisterResponse = await api.auth.register(payload);
+      setAuthStateAndRedirect(response);
+    } catch (err) {
+      console.error('Registration failed:', err);
       throw err;
     }
   };
@@ -111,6 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         ...state,
         login,
+        register,
         logout,
         isAdmin,
         isAuthenticated,
