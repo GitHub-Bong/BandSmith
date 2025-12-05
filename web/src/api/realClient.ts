@@ -18,6 +18,7 @@ import type {
   SubmitPartRequest,
   SubmitPartResponse,
   GetResultResponse,
+  GetQuestionsResponse,
   UserRun,
   UserStats,
   Topic,
@@ -27,6 +28,8 @@ import type {
   CreateBankItemRequest,
   UpdateBankItemRequest,
   BankItemStatus,
+  GenerateQuestionsRequest,
+  GenerateQuestionsResponse,
 } from './contracts';
 import { get, post, put, del } from './httpClient';
 
@@ -61,16 +64,24 @@ const realRunsAPI: RunsAPI = {
     );
   },
 
-  async submitPart(runId: string, part: number, key: string): Promise<SubmitPartResponse> {
+  async submitPart(runId: string, part: number, key: string, questionText?: string): Promise<SubmitPartResponse> {
+    const payload: { key: string; question_text?: string } = { key };
+    if (questionText) {
+      payload.question_text = questionText;
+    }
     return post<SubmitPartResponse>(
       `/runs/${runId}/parts/${part}/submit`,
-      { key },
+      payload,
       { auth: true }
     );
   },
 
   async getResult(runId: string): Promise<GetResultResponse> {
     return get<GetResultResponse>(`/runs/${runId}/result`, { auth: true });
+  },
+
+  async getQuestions(part: number): Promise<GetQuestionsResponse> {
+    return get<GetQuestionsResponse>(`/questions/${part}`, { auth: true });
   },
 
   async getUserRuns(): Promise<UserRun[]> {
@@ -88,19 +99,19 @@ const realEvalAPI: EvalAPI = {};
 // Real Admin API - Topics
 const realTopicsAPI: TopicsAPI = {
   async list(): Promise<Topic[]> {
-    return get<Topic[]>('/admin/topics', { auth: true });
+    return get<Topic[]>('/api/admin/topics/', { auth: true });
   },
 
   async create(request: CreateTopicRequest): Promise<Topic> {
-    return post<Topic>('/admin/topics', request, { auth: true });
+    return post<Topic>('/api/admin/topics/', request, { auth: true });
   },
 
   async update(id: string, request: UpdateTopicRequest): Promise<Topic> {
-    return put<Topic>(`/admin/topics/${id}`, request, { auth: true });
+    return put<Topic>(`/api/admin/topics/${id}/`, request, { auth: true });
   },
 
   async delete(id: string): Promise<void> {
-    await del<void>(`/admin/topics/${id}`, { auth: true });
+    await del<void>(`/api/admin/topics/${id}/`, { auth: true });
   },
 };
 
@@ -112,27 +123,32 @@ const realBankItemsAPI: BankItemsAPI = {
     if (status) params.append('status', status);
     
     const query = params.toString() ? `?${params.toString()}` : '';
-    return get<BankItem[]>(`/admin/banks${query}`, { auth: true });
+    // DRF router expects trailing slash: /api/admin/banks/ (with or without query params)
+    return get<BankItem[]>(`/api/admin/banks/${query}`, { auth: true });
   },
 
   async get(id: string): Promise<BankItem> {
-    return get<BankItem>(`/admin/banks/${id}`, { auth: true });
+    return get<BankItem>(`/api/admin/banks/${id}/`, { auth: true });
   },
 
   async create(request: CreateBankItemRequest): Promise<BankItem> {
-    return post<BankItem>('/admin/banks', request, { auth: true });
+    return post<BankItem>('/api/admin/banks/', request, { auth: true });
   },
 
   async update(id: string, request: UpdateBankItemRequest): Promise<BankItem> {
-    return put<BankItem>(`/admin/banks/${id}`, request, { auth: true });
+    return put<BankItem>(`/api/admin/banks/${id}/`, request, { auth: true });
   },
 
   async delete(id: string): Promise<void> {
-    await del<void>(`/admin/banks/${id}`, { auth: true });
+    await del<void>(`/api/admin/banks/${id}/`, { auth: true });
   },
 
   async publish(id: string): Promise<BankItem> {
-    return post<BankItem>(`/admin/banks/${id}/publish`, undefined, { auth: true });
+    return post<BankItem>(`/api/admin/banks/${id}/publish/`, undefined, { auth: true });
+  },
+
+  async generateQuestions(request: GenerateQuestionsRequest): Promise<GenerateQuestionsResponse> {
+    return post<GenerateQuestionsResponse>('/api/admin/banks/generate-questions', request, { auth: true });
   },
 };
 

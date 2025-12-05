@@ -58,12 +58,15 @@ yarn-error.log*
 *.mp3
 *.mp4
 *.avi
+*.m4a
+*.srt
 
 # Temporary files
 temp_*.py
 *_temp.py
 test-*.ps1
 test-*.wav
+infra/tmp/
 
 # OS
 Thumbs.db

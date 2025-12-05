@@ -60,21 +60,72 @@ export async function request<T>(
     }
   }
   
-  const response = await fetch(url, {
-    ...options,
-    headers,
-  });
+  // Add timeout to prevent hanging requests
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+  
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...options,
+      headers,
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+  } catch (error) {
+    clearTimeout(timeoutId);
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error('Request timeout - the server took too long to respond');
+    }
+    throw error;
+  }
   
   // Handle error responses
   if (!response.ok) {
+    // Handle 401 Unauthorized - token expired or invalid
+    if (response.status === 401 && options.auth) {
+      // Clear the expired token from localStorage
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('auth_data');
+        // Redirect to login page
+        // Use window.location instead of router since this is not a React component
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
+      }
+    }
+    
+    // Handle 403 Forbidden - user doesn't have permission
+    if (response.status === 403 && options.auth) {
+      let errorMessage = 'Forbidden: You do not have permission to access this resource';
+      try {
+        const errorData = await response.json();
+        errorMessage = errorData.error || errorData.detail || errorMessage;
+      } catch {
+        errorMessage = response.statusText || errorMessage;
+      }
+      console.error(`403 Forbidden for ${path}:`, errorMessage);
+      throw new Error(errorMessage);
+    }
+    
     let errorMessage = `HTTP ${response.status}`;
     
     try {
       const errorData = await response.json();
       errorMessage = errorData.error || errorData.detail || errorMessage;
+      // Log detailed error for debugging
+      console.error(`API Error for ${path}:`, {
+        status: response.status,
+        statusText: response.statusText,
+        error: errorData
+      });
     } catch {
       // If response is not JSON, use status text
       errorMessage = response.statusText || errorMessage;
+      console.error(`API Error for ${path}:`, {
+        status: response.status,
+        statusText: response.statusText
+      });
     }
     
     throw new Error(errorMessage);

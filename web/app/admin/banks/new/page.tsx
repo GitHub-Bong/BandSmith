@@ -6,13 +6,15 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApi } from '@/api/provider';
 import { RoleGuard } from '@/auth/RoleGuard';
-import type { Topic } from '@/api/contracts';
+import { AIGenerateQuestionModal } from '@/components/AIGenerateQuestionModal';
+import type { Topic, GenerateQuestionsResponse } from '@/api/contracts';
 
 function NewBankItemPageContent() {
   const api = useApi();
   const router = useRouter();
   const [topics, setTopics] = useState<Topic[]>([]);
   const [loading, setLoading] = useState(false);
+  const [showAIModal, setShowAIModal] = useState(false);
   const [formData, setFormData] = useState({
     text: '',
     topicId: '',
@@ -27,12 +29,16 @@ function NewBankItemPageContent() {
   const loadTopics = async () => {
     try {
       const topicsList = await api.admin.topics.list();
-      setTopics(topicsList);
-      if (topicsList.length > 0 && !formData.topicId) {
-        setFormData(prev => ({ ...prev, topicId: topicsList[0].id }));
+      // Ensure topicsList is always an array
+      const safeTopicsList = Array.isArray(topicsList) ? topicsList : [];
+      setTopics(safeTopicsList);
+      if (safeTopicsList.length > 0 && !formData.topicId) {
+        setFormData(prev => ({ ...prev, topicId: safeTopicsList[0].id }));
       }
     } catch (err) {
       console.error('Failed to load topics:', err);
+      // Set to empty array on error to prevent .map() errors
+      setTopics([]);
     }
   };
 
@@ -57,6 +63,12 @@ function NewBankItemPageContent() {
       alert('Failed to create bank item');
       setLoading(false);
     }
+  };
+
+  const handleAIGenerateSuccess = (response: GenerateQuestionsResponse) => {
+    // Show success message and redirect to banks page
+    alert(`Successfully generated ${response.createdCount} question(s)! They are now in DRAFT status. Review them in the question banks.`);
+    router.push('/admin/banks');
   };
 
   return (
@@ -92,6 +104,57 @@ function NewBankItemPageContent() {
           }}>
             New Question
           </h1>
+        </div>
+
+        {/* AI Generate Button */}
+        <div style={{
+          background: 'white',
+          padding: '1.5rem',
+          borderRadius: '8px',
+          marginBottom: '1.5rem',
+          border: '2px dashed #D1D5DB',
+        }}>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}>
+            <div>
+              <h3 style={{
+                fontSize: '1.125rem',
+                fontWeight: '600',
+                color: '#1F2937',
+                marginBottom: '0.25rem',
+              }}>
+                AI-Powered Question Generation
+              </h3>
+              <p style={{
+                fontSize: '0.875rem',
+                color: '#6B7280',
+                margin: 0,
+              }}>
+                Let AI generate multiple questions for you. Generated questions will be saved as DRAFT for your review.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAIModal(true)}
+              style={{
+                background: '#10B981',
+                color: 'white',
+                border: 'none',
+                padding: '0.75rem 1.5rem',
+                borderRadius: '8px',
+                fontSize: '1rem',
+                fontWeight: '600',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                marginLeft: '1rem',
+              }}
+            >
+              🤖 AI Generate Questions
+            </button>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -139,7 +202,7 @@ function NewBankItemPageContent() {
               }}>
                 Topic *
               </label>
-              {topics.length === 0 ? (
+              {!Array.isArray(topics) || topics.length === 0 ? (
                 <div style={{
                   padding: '1rem',
                   background: '#F3F4F6',
@@ -265,6 +328,15 @@ function NewBankItemPageContent() {
             </div>
           </div>
         </form>
+
+        {/* AI Generate Modal */}
+        <AIGenerateQuestionModal
+          api={api}
+          topics={topics}
+          isOpen={showAIModal}
+          onClose={() => setShowAIModal(false)}
+          onSuccess={handleAIGenerateSuccess}
+        />
       </div>
     </div>
   );

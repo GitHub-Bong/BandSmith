@@ -68,7 +68,7 @@ export function Navigation() {
         alignItems: 'center',
       }}>
         <Link
-          href="/runner/p1"
+          href="/runner"
           style={{
             textDecoration: 'none',
             display: 'flex',
@@ -83,7 +83,7 @@ export function Navigation() {
           alignItems: 'center',
         }}>
           <Link
-            href="/runner/p1"
+            href="/runner"
             style={{
               color: '#374151',
               textDecoration: 'none',

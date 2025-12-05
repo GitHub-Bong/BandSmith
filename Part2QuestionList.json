@@ -1,0 +1,271 @@
+{
+    "Art": {
+      "question": "Describe a piece of art you like.",
+      "points": [
+        "what the work of art is",
+        "when you first saw it",
+        "what you know about it",
+        "and explain why you like it"
+      ]
+    },
+    "Book": {
+      "question": "Describe a book you have recently read.",
+      "points": [
+        "what kind of book it is",
+        "what it is about",
+        "what sort of people would enjoy it",
+        "and explain why you liked it"
+      ]
+    },
+    "Embarrassment": {
+      "question": "Describe a time you were embarrassed.",
+      "points": [
+        "when it was",
+        "who you were with",
+        "what happened",
+        "and how you coped afterwards"
+      ]
+    },
+    "Exercise": {
+      "question": "Describe an exercise you know.",
+      "points": [
+        "what it is",
+        "how it is done",
+        "when you first tried it",
+        "what kind of people it is suitable for",
+        "and explain why you think it is a good exercise"
+      ]
+    },
+    "Communication": {
+      "question": "Describe a piece of advice you recently received.",
+      "points": [
+        "when this happened",
+        "who gave you the advice",
+        "what the advice was",
+        "and explain how you felt about the advice"
+      ]
+    },
+    "Daily Routine": {
+      "question": "Describe a time of the day you like.",
+      "points": [
+        "what time of day it is",
+        "what you do at that time",
+        "who you are usually with",
+        "and explain why you like it"
+      ]
+    },
+    "Family & Friends": {
+      "question": "Describe a member of your family you get on well with.",
+      "points": [
+        "who it is",
+        "what relationship you have to that person",
+        "what that person is like",
+        "what you do together",
+        "and explain why you get on so well"
+      ]
+    },
+    "Gift": {
+      "question": "Describe a gift you recently gave to someone.",
+      "points": [
+        "who you gave it to",
+        "what kind of person he/she is",
+        "what the gift was",
+        "what occasion the gift was for",
+        "and explain why you chose that gift"
+      ]
+    },
+    "Hobby": {
+      "question": "Describe an interesting hobby.",
+      "points": [
+        "what it is",
+        "what kind of people do it",
+        "how it is done",
+        "and explain why you think it is interesting"
+      ]
+    },
+    "Internet": {
+      "question": "Describe a useful website.",
+      "points": [
+        "what it is",
+        "how often you visit it",
+        "what kind of site it is",
+        "what kind of information it offers",
+        "and explain why you think it is useful"
+      ]
+    },
+    "Journey": {
+      "question": "Describe a journey that didn’t go as planned.",
+      "points": [
+        "where you were going",
+        "how you were travelling",
+        "who you were with",
+        "what went wrong",
+        "and explain what you would do differently"
+      ]
+    },
+    "Kindness": {
+      "question": "Describe a person you know who is kind.",
+      "points": [
+        "who it is",
+        "how you know this person",
+        "what sort of person he/she is",
+        "and explain why you think they are kind"
+      ]
+    },
+    "Language": {
+      "question": "Describe a language you have learned.",
+      "points": [
+        "what it is",
+        "when you started learning",
+        "how you learned it",
+        "what was difficult about it",
+        "and why you decided to learn that language"
+      ]
+    },
+    "Law": {
+      "question": "Describe a good law.",
+      "points": [
+        "what it is",
+        "who is affected by it",
+        "and why you think it is good"
+      ]
+    },
+    "Music": {
+      "question": "Describe a song you like.",
+      "points": [
+        "what kind of song it is",
+        "what the song is about",
+        "when you first heard it",
+        "and explain why you like it"
+      ]
+    },
+    "Media & News": {
+      "question": "Describe some good news you recently received.",
+      "points": [
+        "what the news was",
+        "how you received the news",
+        "who gave it to you",
+        "and explain why this was good news"
+      ]
+    },
+    "Old People": {
+      "question": "Describe an old person you know.",
+      "points": [
+        "who this person is",
+        "how old he/she is",
+        "what this person is like",
+        "and explain why you like this person"
+      ]
+    },
+    "Peaceful Place": {
+      "question": "Describe a place that you find peaceful.",
+      "points": [
+        "where it is",
+        "when you first went there",
+        "what you do there",
+        "and why you like it"
+      ]
+    },
+    "Photography": {
+      "question": "Describe a photograph you like.",
+      "points": [
+        "what can be seen in the photo",
+        "when it was taken",
+        "who took it",
+        "and explain why you like it"
+      ]
+    },
+    "Relax": {
+      "question": "Describe something you do to relax.",
+      "points": [
+        "what it is",
+        "where you do it",
+        "when you first did it",
+        "and why you find it relaxing"
+      ]
+    },
+    "Respect": {
+      "question": "Describe someone you respect.",
+      "points": [
+        "who the person is",
+        "how you know about this person",
+        "what this person does",
+        "what this person is like",
+        "and explain why you respect this person"
+      ]
+    },
+    "Sport": {
+      "question": "Describe a sport you would like to learn.",
+      "points": [
+        "what it is",
+        "what equipment is needed for it",
+        "how you would learn it",
+        "and explain why you would like to learn this sport"
+      ]
+    },
+    "Time of Day": {
+      "question": "Describe your favourite time of day.",
+      "points": [
+        "when it is",
+        "what you like to do",
+        "and why it is different to other parts of the day"
+      ]
+    },
+    "Travel": {
+      "question": "Describe a place you have recently visited.",
+      "points": [
+        "where you went",
+        "who you went with",
+        "how you got there",
+        "and explain why you enjoyed it"
+      ]
+    },
+    "Unexpected": {
+      "question": "Describe an unexpected event.",
+      "points": [
+        "what it was",
+        "when it happened",
+        "who was there",
+        "why it was unexpected",
+        "and explain why you enjoyed it"
+      ]
+    },
+    "Vocation": {
+      "question": "Describe a vocation you think is useful to society.",
+      "points": [
+        "what it is",
+        "what it involves",
+        "what kind of people usually do this work",
+        "and explain why you think it is useful to society"
+      ]
+    },
+    "Water": {
+      "question": "Describe a place near water.",
+      "points": [
+        "where it is",
+        "how you get there",
+        "how often you go there",
+        "what you can do there",
+        "and explain why you like it"
+      ]
+    },
+    "Favourite": {
+      "question": "Describe your favourite shop.",
+      "points": [
+        "where it is",
+        "how often you go there",
+        "what it sells",
+        "and explain why you think it is a good shop"
+      ]
+    },
+    "Zoo": {
+      "question": "Describe a place with animals.",
+      "points": [
+        "where it is",
+        "how you heard of it",
+        "what animals can be seen",
+        "and explain why it might be an interesting place to visit"
+      ]
+    }
+  }
+  

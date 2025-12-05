@@ -4,11 +4,14 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.views.decorators.csrf import csrf_exempt
+from django.utils import timezone
 from ..serializers import CustomTokenObtainPairSerializer, UserSerializer
 from ..models import User
 from ..utils import generate_token_response
 
 
+@csrf_exempt
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def login_view(request):
@@ -17,6 +20,9 @@ def login_view(request):
     
     if serializer.is_valid():
         user = serializer.user
+        # Update last_login to track BandSmith page logins (not Django admin logins)
+        user.last_login = timezone.now()
+        user.save(update_fields=['last_login'])
         return Response(
             generate_token_response(user),
             status=status.HTTP_200_OK
@@ -28,6 +34,7 @@ def login_view(request):
     )
 
 
+@csrf_exempt
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register_view(request):
@@ -91,6 +98,7 @@ def register_view(request):
         )
 
 
+@csrf_exempt
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def me_view(request):

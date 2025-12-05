@@ -1,0 +1,256 @@
+{
+  "Work": [
+    "What is your job at the moment?",
+    "Where do you work now?",
+    "Why did you choose that job or career?",
+    "Is this kind of job popular in your country?",
+    "Do you like your current job? Why or why not?",
+    "Do you get on well with your colleagues at work?",
+    "What was your first day at this job like?",
+    "What responsibilities do you have in your job?",
+    "If you had the chance, would you change your current job? Why?",
+    "Do you plan to continue with this job in the future?"
+  ],
+  "Study": [
+    "What subject are you studying at the moment?",
+    "Where are you studying that subject? (Which school, college or university?)",
+    "Why did you choose this subject to study?",
+    "Is this subject popular among students in your country?",
+    "Do you like this subject? Why or why not?",
+    "Do you get on well with your classmates and teachers on your course?",
+    "What was your first day of this course like?",
+    "What are the main things you study in this subject?",
+    "If you had the chance, would you change to a different subject? Why?",
+    "Do you plan to get a job in the same field as your subject in the future?"
+  ],
+  "Hometown": [
+    "Where is your hometown located?",
+    "Do you like your hometown? Why or why not?",
+    "Do you often go back to visit your hometown?",
+    "How would you describe your hometown to someone who has never been there?",
+    "What is the oldest or most historic place in your hometown?",
+    "What can a foreign visitor do or see in your hometown?",
+    "In what ways do you think your hometown could be improved?",
+    "Has your hometown changed much since you were a child? How?",
+    "Is there good public transportation in your hometown?",
+    "Do you think your hometown is a good place to bring up children? Why or why not?"
+  ],
+  "Home": [
+    "Where is your current home located?",
+    "Do you live in a house or in a flat/apartment?",
+    "Who do you live with in your current home?",
+    "Are there many rooms in your home? Can you describe them?",
+    "What is your favourite room in your home? Why?",
+    "How are the walls in your home decorated? (For example, with paint, pictures, or photos?)",
+    "If you could change something about your home, what would you change?",
+    "Do you plan to live in this home in the future, or do you want to move?",
+    "What facilities or places are there near your home, such as shops or parks?",
+    "What is your neighbourhood like around your home?",
+    "In your country, do most people live in houses or in flats/apartments?"
+  ],
+  "Art": [
+    "Do you think you are good at art, such as drawing or painting?",
+    "Did you learn any art at school when you were a child?",
+    "What kind of art do you like, for example painting, sculpture or photography?",
+    "Is art popular in your country?",
+    "Have you ever been to an art gallery or museum?",
+    "Do you think children can benefit from visiting art galleries? How?"
+  ],
+  "Bicycles": [
+    "Do you have a bicycle at the moment?",
+    "How often do you use your bicycle?",
+    "How old were you when you first learned to ride a bicycle?",
+    "Do many people in your country use bicycles regularly?",
+    "Do you think using bicycles should be encouraged in your country? Why or why not?"
+  ],
+  "Birthdays": [
+    "Do you usually celebrate your birthday?",
+    "How did you celebrate your last birthday?",
+    "Which birthdays are considered the most important in your country?",
+    "Do you think children should celebrate their birthdays with a party? Why or why not?"
+  ],
+  "Childhood": [
+    "Did you enjoy your childhood? Why or why not?",
+    "What is your first or strongest memory from your childhood?",
+    "Did you have a lot of friends when you were a child?",
+    "What activities did you enjoy doing when you were a child?",
+    "Do you think it is better for children to grow up in a city or in the countryside? Why?"
+  ],
+  "Clothes": [
+    "Are clothes important to you? Why or why not?",
+    "What kind of clothes do you usually wear in your daily life?",
+    "Do you ever wear the traditional clothes of your country? On what occasions?",
+    "Where do you usually buy your clothes?",
+    "Have you ever worn a uniform? In what situation?",
+    "Do most people in your country follow fashion trends?"
+  ],
+  "Computers": [
+    "Do you often use a computer in your daily life?",
+    "How do you usually get online, for example with a phone or a laptop?",
+    "Do you prefer using a desktop computer or a laptop? Why?",
+    "What do you mainly use your computer for?",
+    "Do you think it is important for people to learn how to use a computer?"
+  ],
+  "Daily routine": [
+    "What time do you usually get up in the morning?",
+    "Do you usually follow the same routine every day?",
+    "Can you describe your daily routine on a typical weekday?",
+    "Do you ever change your daily routine? When and why?",
+    "Is your daily routine now the same as it was when you were a child?",
+    "Do you think it is important for people to have a daily routine? Why or why not?"
+  ],
+  "Dictionaries": [
+    "Do you often use a dictionary when you study or work?",
+    "What do you usually use dictionaries for?",
+    "What kinds of dictionaries do you think are most useful, for example paper dictionaries or online ones?",
+    "Do you think dictionaries are useful for learning a language? How?",
+    "What kind of information can you find in a dictionary besides meanings?"
+  ],
+  "Evenings": [
+    "What do you often do in the evenings after school or work?",
+    "Do you usually do the same things every evening?",
+    "In the evenings, do you prefer to spend time with your family or with friends?",
+    "Do you ever work or study in the evenings?",
+    "What is a popular evening activity for young people in your country?",
+    "Do you spend your evenings in the same way now as you did when you were a child?"
+  ],
+  "Family & Friends": [
+    "Do you spend much time with your family?",
+    "Who are you closest to in your family?",
+    "Do you prefer spending your free time with your family or with friends? Why?",
+    "Who is your best friend at the moment?",
+    "Are you still friends with any people from your childhood?",
+    "Is family very important in your country? In what ways?"
+  ],
+  "Flowers": [
+    "Do you like flowers? Why or why not?",
+    "What’s your favourite flower, if you have one?",
+    "When was the last time you gave someone flowers?",
+    "Do any flowers have a special meaning in your country?",
+    "Why do you think many women seem to like flowers more than men?"
+  ],
+  "Food": [
+    "What’s your favourite food or dish?",
+    "Have you always liked the same kind of food, or has it changed?",
+    "Is there any food you really dislike? Why?",
+    "What is a common meal in your country?",
+    "Do you think you have a healthy diet?",
+    "What do you think about fast food and eating it often?"
+  ],
+  "Going Out": [
+    "Do you often go out in the evenings or at weekends?",
+    "What do you usually like to do when you go out?",
+    "Do you prefer going out on your own or with friends? Why?",
+    "How many times a week do you usually go out for leisure?",
+    "Where do most young people in your country like to go when they go out?"
+  ],
+  "Happiness": [
+    "Would you say you are a generally happy person?",
+    "What kinds of things usually make you feel happy or unhappy?",
+    "Does the weather ever affect how you feel?",
+    "What kinds of things or situations make you smile?",
+    "Do you think people in your country are generally happy? Why or why not?"
+  ],
+  "Hobbies": [
+    "Do you have a hobby or a favourite activity that you do in your free time?",
+    "For your main hobby, what equipment or tools do you need to do it?",
+    "Do you think hobbies are better when they are shared with other people?",
+    "Did you have any hobbies when you were a child? What were they?",
+    "What hobbies are popular in your country nowadays?",
+    "Why do you think people like to have hobbies?"
+  ],
+  "Internet": [
+    "How often do you go online during a normal day?",
+    "What do you mainly use the internet for?",
+    "How do you usually get online, for example with a mobile phone or a computer?",
+    "Do you have your own computer or device to use the internet?",
+    "What’s your favourite website or app on the internet?",
+    "Do you think children should be allowed to use the internet without supervision? Why or why not?"
+  ],
+  "Leisure time": [
+    "What is your favourite activity to do in your leisure time?",
+    "When you were a child, what did you enjoy doing in your free time?",
+    "In your free time, do you prefer to be with other people or alone? Why?",
+    "What is a common leisure activity in your country?",
+    "Do most people in your country get two days off every week?",
+    "Do you think leisure time is important for people? Why?"
+  ],
+  "Music": [
+    "Do you like listening to music?",
+    "What’s your favourite type or style of music?",
+    "Can you sing well, or do you enjoy singing?",
+    "Did you learn any music at school when you were younger?",
+    "If you could learn to play any musical instrument, which one would you choose?",
+    "Do you think music is important in people’s lives? Why or why not?"
+  ],
+  "Neighbours & Neighbourhood": [
+    "Do you like your neighbours where you live now?",
+    "In your country, are neighbours usually close to each other or more distant?",
+    "Can you describe what your neighbourhood is like?",
+    "Do you think your neighbourhood is a good place for children to grow up?",
+    "In what ways do you think your neighbourhood could be improved?",
+    "Do you think it is important to have a good relationship with your neighbours? Why?"
+  ],
+  "Newspapers": [
+    "How do you usually get your news about what is happening in the world?",
+    "Do you often read newspapers, either printed or online?",
+    "What kind of news do you usually follow, for example sports, politics or entertainment?",
+    "How do most people in your country get their news?",
+    "Do you think international news is important? Why or why not?"
+  ],
+  "Pets": [
+    "Do you have a pet at home now?",
+    "Do you like animals in general?",
+    "What’s your favourite animal? Why?",
+    "What is a popular pet to have in your country?",
+    "Did you have any pets when you were a child?",
+    "Why do you think many people like to keep pets?"
+  ],
+  "Reading": [
+    "Do you often read books, magazines or other things?",
+    "What is your favourite kind of book or reading material?",
+    "Do you often read newspapers, either in print or online?",
+    "Do you have any e-books or read on electronic devices?",
+    "What kinds of books did you read when you were a child?",
+    "Do you think it is important to encourage children to read? Why?"
+  ],
+  "Shopping": [
+    "Do you like going shopping?",
+    "What’s your favourite shop or type of shop?",
+    "Do you prefer shopping alone or with other people? Why?",
+    "What kinds of shops are there in the area where you live?",
+    "Have you ever bought anything online? What was it?",
+    "Do you think men and women usually have different opinions about shopping?"
+  ],
+  "Sport": [
+    "Do you like sport and physical activity?",
+    "What’s your favourite sport to play or watch?",
+    "Do you often watch sport on TV or online?",
+    "Did you play any sports when you were a child?",
+    "What is the most popular sport in your country?",
+    "How do most people in your country try to keep fit?"
+  ],
+  "TV": [
+    "Do you often watch TV or online TV programmes?",
+    "What kinds of things do you usually watch on TV?",
+    "What is your favourite TV programme or series?",
+    "Do you ever watch foreign TV programmes or films?",
+    "When you were a child, what did you like to watch on TV?",
+    "Do you think children should watch TV? Why or why not?"
+  ],
+  "Transport": [
+    "On a typical day, how do you usually travel to school, university or work?",
+    "What is your favourite type of transport, for example car, bus or train?",
+    "Do you ever use public transport such as buses or trains?",
+    "Do you like the public transport system in your country? Why or why not?",
+    "What do you think is the main difference between taking a bus and taking a train?"
+  ],
+  "Weather": [
+    "What’s the weather like today where you are?",
+    "What’s your favourite kind of weather?",
+    "Do you like the weather in your country in general?",
+    "Is the weather the same in all parts of your country, or does it vary?",
+    "Does the weather ever affect the way you feel or your mood?",
+    "Does the weather in your country ever affect transportation, for example flights or buses?"
+  ]
+}

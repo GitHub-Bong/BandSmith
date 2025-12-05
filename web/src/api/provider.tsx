@@ -1,12 +1,10 @@
 'use client';
 
 // React context provider for API access
-// Toggles between MOCK and REAL based on NEXT_PUBLIC_API_MODE env var
+// Uses realAPI by default (connects to Django backend)
 
 import React, { createContext, useContext, ReactNode } from 'react';
 import type { API } from './contracts';
-import { getApiMode } from './config';
-import { mockAPI } from './mockClient';
 import { realAPI } from './realClient';
 
 const ApiContext = createContext<API | null>(null);
@@ -16,11 +14,8 @@ interface ApiProviderProps {
 }
 
 export function ApiProvider({ children }: ApiProviderProps) {
-  const apiMode = getApiMode();
-  
-  const api: API = apiMode === 'MOCK' 
-    ? mockAPI
-    : realAPI;
+  // Always use realAPI - connects to Django backend
+  const api: API = realAPI;
   
   return (
     <ApiContext.Provider value={api}>

@@ -65,6 +65,7 @@ function EditBankItemPageContent() {
       await api.admin.bankItems.update(id, {
         text: formData.text,
         topicId: formData.topicId,
+        part: formData.part,
         status: formData.status,
       });
       router.push('/admin/banks');

@@ -79,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (authData.role === 'ADMIN') {
       router.push('/admin/banks');
     } else {
-      router.push('/runner/p1');
+      router.push('/runner');
     }
   };
 

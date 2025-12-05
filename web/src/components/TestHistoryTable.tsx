@@ -37,7 +37,9 @@ export function TestHistoryTable({ runs }: TestHistoryTableProps) {
     if (sortField === 'date') {
       comparison = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     } else if (sortField === 'score') {
-      comparison = a.overallScore - b.overallScore;
+      const scoreA = a.overallScore ?? 0;
+      const scoreB = b.overallScore ?? 0;
+      comparison = scoreA - scoreB;
     }
     
     return sortDirection === 'asc' ? comparison : -comparison;
@@ -197,14 +199,14 @@ export function TestHistoryTable({ runs }: TestHistoryTableProps) {
                   fontWeight: '700',
                   color: '#053365',
                 }}>
-                  {run.overallScore.toFixed(1)}
+                  {run.overallScore != null ? run.overallScore.toFixed(1) : '—'}
                 </td>
                 <td style={{
                   padding: '1rem',
                   fontSize: '0.875rem',
                   color: '#374151',
                 }}>
-                  {run.partsCompleted}
+                  {run.partsCompleted ?? 0}
                 </td>
                 <td style={{
                   padding: '1rem',

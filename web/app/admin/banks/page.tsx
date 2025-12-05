@@ -28,24 +28,59 @@ function BanksPageContent() {
   const loadData = async () => {
     try {
       setLoading(true);
+      console.log('Loading admin data...', { filterPart, filterStatus, filterTopic });
+      
       const [items, topicsList] = await Promise.all([
         api.admin.bankItems.list(filterPart, filterStatus),
         api.admin.topics.list(),
       ]);
       
+      console.log('API responses:', {
+        itemsCount: Array.isArray(items) ? items.length : 'not an array',
+        itemsType: typeof items,
+        itemsSample: Array.isArray(items) ? items.slice(0, 2) : items,
+        topicsCount: Array.isArray(topicsList) ? topicsList.length : 'not an array',
+        topicsType: typeof topicsList,
+        topicsSample: Array.isArray(topicsList) ? topicsList.slice(0, 2) : topicsList,
+      });
+      
+      // Ensure both are arrays to prevent .map() errors
+      const safeItems = Array.isArray(items) ? items : [];
+      const safeTopicsList = Array.isArray(topicsList) ? topicsList : [];
+      
+      console.log('Safe arrays:', {
+        safeItemsCount: safeItems.length,
+        safeTopicsCount: safeTopicsList.length,
+      });
+      
       // Filter by topic if selected
-      let filteredItems = items;
+      let filteredItems = safeItems;
       if (filterTopic) {
-        filteredItems = items.filter(item => item.topic.id === filterTopic);
+        filteredItems = safeItems.filter(item => item.topic?.id === filterTopic);
       }
       
       // Sort by part: Part 1 first, Part 3 last
       filteredItems.sort((a, b) => a.part - b.part);
       
       setBankItems(filteredItems);
-      setTopics(topicsList);
+      setTopics(safeTopicsList);
+      
+      console.log('Data loaded successfully:', {
+        bankItemsCount: filteredItems.length,
+        topicsCount: safeTopicsList.length,
+      });
     } catch (err) {
       console.error('Failed to load data:', err);
+      // Log detailed error information
+      if (err instanceof Error) {
+        console.error('Error message:', err.message);
+        console.error('Error stack:', err.stack);
+      }
+      // Set to empty arrays on error to prevent .map() errors
+      setBankItems([]);
+      setTopics([]);
+      // Show user-friendly error message
+      alert(`Failed to load data: ${err instanceof Error ? err.message : 'Unknown error'}\n\nPlease check the browser console for details.`);
     } finally {
       setLoading(false);
     }
@@ -61,6 +96,7 @@ function BanksPageContent() {
       console.log('Topic created successfully:', newTopic);
       setNewTopicName('');
       setShowTopicForm(false);
+      // Reload data to show the new topic
       await loadData();
     } catch (err) {
       console.error('Failed to create topic:', err);

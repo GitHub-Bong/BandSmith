@@ -48,13 +48,13 @@ function ProfilePageContent() {
 
   // Identify best and worst performing categories (returns all tied categories)
   const getBestCategories = () => {
-    if (!stats) return [];
+    if (!stats || !stats.recentAverages) return [];
     const scores = stats.recentAverages;
     const categories = [
-      { name: 'Fluency & Coherence', value: scores.fc },
-      { name: 'Lexical Resource', value: scores.lr },
-      { name: 'Grammar Range & Accuracy', value: scores.gra },
-      { name: 'Pronunciation', value: scores.prn },
+      { name: 'Fluency & Coherence', value: scores.fc || 0 },
+      { name: 'Lexical Resource', value: scores.lr || 0 },
+      { name: 'Grammar Range & Accuracy', value: scores.gra || 0 },
+      { name: 'Pronunciation', value: scores.prn || 0 },
     ];
     
     const maxValue = Math.max(...categories.map(c => c.value));
@@ -62,13 +62,13 @@ function ProfilePageContent() {
   };
 
   const getWorstCategories = () => {
-    if (!stats) return [];
+    if (!stats || !stats.recentAverages) return [];
     const scores = stats.recentAverages;
     const categories = [
-      { name: 'Fluency & Coherence', value: scores.fc },
-      { name: 'Lexical Resource', value: scores.lr },
-      { name: 'Grammar Range & Accuracy', value: scores.gra },
-      { name: 'Pronunciation', value: scores.prn },
+      { name: 'Fluency & Coherence', value: scores.fc || 0 },
+      { name: 'Lexical Resource', value: scores.lr || 0 },
+      { name: 'Grammar Range & Accuracy', value: scores.gra || 0 },
+      { name: 'Pronunciation', value: scores.prn || 0 },
     ];
     
     const minValue = Math.min(...categories.map(c => c.value));
@@ -184,27 +184,27 @@ function ProfilePageContent() {
             }}>
               <StatisticsCard
                 title="Total Tests"
-                value={stats.totalTests}
+                value={stats.totalTests || 0}
                 subtitle="Completed"
                 icon={<span style={{ fontSize: '1.5rem' }}>📝</span>}
               />
               <StatisticsCard
                 title="Average Score"
-                value={stats.averageScores.overall.toFixed(1)}
+                value={(stats.averageScores?.overall || 0).toFixed(1)}
                 subtitle="Overall band"
                 icon={<span style={{ fontSize: '1.5rem' }}>📊</span>}
                 color="#059669"
               />
               <StatisticsCard
                 title="Best Score"
-                value={stats.bestScores.overall.toFixed(1)}
+                value={(stats.bestScores?.overall || 0).toFixed(1)}
                 subtitle="Your highest"
                 icon={<span style={{ fontSize: '1.5rem' }}>🏆</span>}
                 color="#DC2626"
               />
               <StatisticsCard
                 title="Current Streak"
-                value={`${stats.streak.currentStreak} days`}
+                value={`${stats.streak?.currentStreak || 0} days`}
                 subtitle="Keep it up!"
                 icon={<span style={{ fontSize: '1.5rem' }}>🔥</span>}
                 color="#F59E0B"
@@ -212,14 +212,16 @@ function ProfilePageContent() {
             </div>
 
             {/* Streak Calendar */}
-            <StreakCalendar
-              practiceCalendar={stats.streak.practiceCalendar}
-              currentStreak={stats.streak.currentStreak}
-              practicesLast30Days={stats.streak.practicesLast30Days}
-            />
+            {stats.streak && (
+              <StreakCalendar
+                practiceCalendar={Array.isArray(stats.streak.practiceCalendar) ? stats.streak.practiceCalendar : []}
+                currentStreak={stats.streak.currentStreak || 0}
+                practicesLast30Days={stats.streak.practicesLast30Days || 0}
+              />
+            )}
 
             {/* Progress Chart */}
-            <ProgressChart chartData={stats.chartData} />
+            {stats.chartData && <ProgressChart chartData={stats.chartData} />}
 
             {/* Performance Breakdown */}
             <div style={{
@@ -244,19 +246,19 @@ function ProfilePageContent() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span style={{ color: '#6B7280', fontSize: '0.875rem' }}>Fluency & Coherence</span>
-                    <span style={{ fontWeight: '700', color: '#053365' }}>{stats.recentAverages.fc.toFixed(1)}</span>
+                    <span style={{ fontWeight: '700', color: '#053365' }}>{(stats.recentAverages?.fc || 0).toFixed(1)}</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span style={{ color: '#6B7280', fontSize: '0.875rem' }}>Lexical Resource</span>
-                    <span style={{ fontWeight: '700', color: '#053365' }}>{stats.recentAverages.lr.toFixed(1)}</span>
+                    <span style={{ fontWeight: '700', color: '#053365' }}>{(stats.recentAverages?.lr || 0).toFixed(1)}</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span style={{ color: '#6B7280', fontSize: '0.875rem' }}>Grammar Range</span>
-                    <span style={{ fontWeight: '700', color: '#053365' }}>{stats.recentAverages.gra.toFixed(1)}</span>
+                    <span style={{ fontWeight: '700', color: '#053365' }}>{(stats.recentAverages?.gra || 0).toFixed(1)}</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span style={{ color: '#6B7280', fontSize: '0.875rem' }}>Pronunciation</span>
-                    <span style={{ fontWeight: '700', color: '#053365' }}>{stats.recentAverages.prn.toFixed(1)}</span>
+                    <span style={{ fontWeight: '700', color: '#053365' }}>{(stats.recentAverages?.prn || 0).toFixed(1)}</span>
                   </div>
                 </div>
               </div>
@@ -314,7 +316,7 @@ function ProfilePageContent() {
                       </div>
                     </div>
                   )}
-                  {stats.improvement && stats.improvement.overall !== 0 && (
+                  {stats.improvement && stats.improvement.overall !== undefined && stats.improvement.overall !== 0 && (
                     <div>
                       <div style={{
                         fontSize: '0.75rem',
@@ -368,7 +370,7 @@ function ProfilePageContent() {
                 </button>
               )}
               <button
-                onClick={() => router.push('/runner/p1')}
+                onClick={() => router.push('/runner')}
                 style={{
                   background: '#053365',
                   color: 'white',

@@ -24,7 +24,7 @@ export default function RegisterPage() {
       if (isAdmin()) {
         router.push('/admin/banks');
       } else {
-        router.push('/runner/p1');
+        router.push('/runner');
       }
     }
   }, [isLoading, isAuthenticated, isAdmin, router]);

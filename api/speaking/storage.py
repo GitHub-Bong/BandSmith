@@ -71,17 +71,18 @@ def generate_presigned_put(key: str, content_type: str = 'audio/wav', expires_in
         dict with 'url' and 'headers' keys
     """
     try:
-        # Get the internal endpoint URL for S3 client (used by API inside Docker)
-        internal_endpoint = getattr(settings, 'S3_ENDPOINT_URL', None)
-        # Get external endpoint URL (for presigned URLs accessed from browser)
+        # Get the external endpoint URL (for presigned URLs accessed from browser)
         external_endpoint = getattr(settings, 'S3_EXTERNAL_ENDPOINT_URL', None)
+        if not external_endpoint:
+            # Fallback to internal endpoint if external not configured
+            external_endpoint = getattr(settings, 'S3_ENDPOINT_URL', None)
         
-        # IMPORTANT: Use internal endpoint to create S3 client
-        # This allows the API (running inside Docker) to connect to MinIO
+        # IMPORTANT: Use external endpoint to create S3 client for presigned URLs
+        # This ensures the signature is calculated correctly for the URL the browser will use
         use_ssl = getattr(settings, 'S3_USE_SSL', False)
         s3_client = boto3.client(
             's3',
-            endpoint_url=internal_endpoint,
+            endpoint_url=external_endpoint,
             aws_access_key_id=getattr(settings, 'S3_ACCESS_KEY', ''),
             aws_secret_access_key=getattr(settings, 'S3_SECRET_KEY', ''),
             config=Config(signature_version='s3v4'),
@@ -90,8 +91,6 @@ def generate_presigned_put(key: str, content_type: str = 'audio/wav', expires_in
         )
         
         bucket_name = getattr(settings, 'S3_BUCKET_NAME', 'bandsmith-audio')
-        max_size_mb = getattr(settings, 'MAX_AUDIO_MB', 10)
-        max_size_bytes = max_size_mb * 1024 * 1024
         
         # Generate presigned URL with conditions
         url = s3_client.generate_presigned_url(
@@ -103,11 +102,6 @@ def generate_presigned_put(key: str, content_type: str = 'audio/wav', expires_in
             },
             ExpiresIn=expires_in,
         )
-        
-        # Replace internal endpoint with external endpoint in the URL
-        # This makes the presigned URL accessible from the browser
-        if external_endpoint and internal_endpoint and internal_endpoint in url:
-            url = url.replace(internal_endpoint, external_endpoint)
         
         return {
             'url': url,
@@ -121,13 +115,40 @@ def generate_presigned_put(key: str, content_type: str = 'audio/wav', expires_in
         raise
 
 
-def generate_presigned_get(key: str, expires_in: int = 900):
+def download_file_from_s3(key: str, local_path: str) -> str:
+    """
+    Download a file directly from S3 to a local path.
+    
+    This is more reliable than presigned URLs when accessing from within Docker containers.
+    
+    Args:
+        key: S3 object key
+        local_path: Local file path to save the file to
+    
+    Returns:
+        str: Path to the downloaded file
+    """
+    try:
+        s3_client = get_s3_client()
+        bucket_name = getattr(settings, 'S3_BUCKET_NAME', 'bandsmith-audio')
+        
+        s3_client.download_file(bucket_name, key, local_path)
+        logger.debug(f"Downloaded {key} from S3 to {local_path}")
+        return local_path
+    except Exception as e:
+        logger.error(f"Error downloading file from S3: {e}")
+        raise
+
+
+def generate_presigned_get(key: str, expires_in: int = 900, use_internal_endpoint: bool = False):
     """
     Generate a presigned GET URL for downloading from S3.
     
     Args:
         key: S3 object key
         expires_in: URL expiration time in seconds (default 15 minutes)
+        use_internal_endpoint: If True, keep the internal endpoint (for Docker containers).
+                              If False, replace with external endpoint (for browser access).
     
     Returns:
         str: Presigned URL
@@ -146,13 +167,14 @@ def generate_presigned_get(key: str, expires_in: int = 900):
             ExpiresIn=expires_in,
         )
         
-        # Replace internal endpoint with external endpoint in the URL
-        # This makes the presigned URL accessible from the browser/Celery worker
-        internal_endpoint = getattr(settings, 'S3_ENDPOINT_URL', None)
-        external_endpoint = getattr(settings, 'S3_EXTERNAL_ENDPOINT_URL', None)
-        
-        if external_endpoint and internal_endpoint and internal_endpoint in url:
-            url = url.replace(internal_endpoint, external_endpoint)
+        # Only replace internal endpoint with external endpoint if not using internal endpoint
+        # This allows the URL to work from Docker containers (worker) or browser
+        if not use_internal_endpoint:
+            internal_endpoint = getattr(settings, 'S3_ENDPOINT_URL', None)
+            external_endpoint = getattr(settings, 'S3_EXTERNAL_ENDPOINT_URL', None)
+            
+            if external_endpoint and internal_endpoint and internal_endpoint in url:
+                url = url.replace(internal_endpoint, external_endpoint)
         
         return url
     except Exception as e:

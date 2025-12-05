@@ -6,7 +6,7 @@ import { useState, useCallback } from 'react';
 import { useApi } from '@/api/provider';
 
 export interface UseDirectUploadMockReturn {
-  upload: (runId: string, part: number, audioBlob: Blob) => Promise<void>;
+  upload: (runId: string, part: number, audioBlob: Blob, questionText?: string) => Promise<void>;
   isUploading: boolean;
   error: string | null;
   retry: () => void;
@@ -20,12 +20,13 @@ export function useDirectUploadMock(): UseDirectUploadMockReturn {
     runId: string;
     part: number;
     audioBlob: Blob;
+    questionText?: string;
   } | null>(null);
 
-  const upload = useCallback(async (runId: string, part: number, audioBlob: Blob) => {
+  const upload = useCallback(async (runId: string, part: number, audioBlob: Blob, questionText?: string) => {
     setIsUploading(true);
     setError(null);
-    setLastUploadParams({ runId, part, audioBlob });
+    setLastUploadParams({ runId, part, audioBlob, questionText });
 
     try {
       // Step 1: Get upload URL
@@ -42,8 +43,8 @@ export function useDirectUploadMock(): UseDirectUploadMockReturn {
         throw new Error(`Upload failed: ${uploadResponse.status} ${uploadResponse.statusText}`);
       }
       
-      // Step 3: Submit part
-      await api.runs.submitPart(runId, part, uploadUrlResponse.key);
+      // Step 3: Submit part with question text (for alignment)
+      await api.runs.submitPart(runId, part, uploadUrlResponse.key, questionText);
       
       setIsUploading(false);
     } catch (err) {
@@ -56,7 +57,7 @@ export function useDirectUploadMock(): UseDirectUploadMockReturn {
 
   const retry = useCallback(() => {
     if (lastUploadParams) {
-      upload(lastUploadParams.runId, lastUploadParams.part, lastUploadParams.audioBlob);
+      upload(lastUploadParams.runId, lastUploadParams.part, lastUploadParams.audioBlob, lastUploadParams.questionText);
     }
   }, [lastUploadParams, upload]);
 
