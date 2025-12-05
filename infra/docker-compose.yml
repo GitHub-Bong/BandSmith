@@ -52,9 +52,9 @@ services:
     container_name: bandsmith-api
     environment:
       BANDSMITH_SPEECH_MODE: LIVE
-      AZURE_SPEECH_KEY: AiSzC1P9rie6OTodQhjfbdwoo6YsVh9PKi81oEEQ6Ir7mrDhhQkyJQQJ99BKACi0881XJ3w3AAAYACOGYjYc
-      AZURE_SPEECH_REGION: japaneast
-      OPENAI_API_KEY: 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
+      AZURE_SPEECH_KEY: ${AZURE_SPEECH_KEY}
+      AZURE_SPEECH_REGION: ${AZURE_SPEECH_REGION:-japaneast}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
       OPENAI_MODEL: gpt-5-mini
       DB_NAME: ${DB_NAME:-bandsmith}
       DB_USER: ${DB_USER:-bandsmith}
@@ -96,9 +96,9 @@ services:
     container_name: bandsmith-worker
     environment:
       BANDSMITH_SPEECH_MODE: LIVE
-      AZURE_SPEECH_KEY: AiSzC1P9rie6OTodQhjfbdwoo6YsVh9PKi81oEEQ6Ir7mrDhhQkyJQQJ99BKACi0881XJ3w3AAAYACOGYjYc
-      AZURE_SPEECH_REGION: japaneast
-      OPENAI_API_KEY: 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
+      AZURE_SPEECH_KEY: ${AZURE_SPEECH_KEY}
+      AZURE_SPEECH_REGION: ${AZURE_SPEECH_REGION:-japaneast}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
       OPENAI_MODEL: gpt-5-mini
       DB_NAME: ${DB_NAME:-bandsmith}
       DB_USER: ${DB_USER:-bandsmith}

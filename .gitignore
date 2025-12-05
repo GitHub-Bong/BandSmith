@@ -18,6 +18,9 @@ db.sqlite3
 db.sqlite3-journal
 /media
 /staticfiles
+celerybeat-schedule
+celerybeat.pid
+*.pid
 
 # Next.js
 .next/
@@ -32,6 +35,8 @@ next-env.d.ts
 .env.development.local
 .env.test.local
 .env.production.local
+infra/.env
+*.env
 
 # Testing
 coverage/
@@ -44,7 +49,6 @@ coverage/
 *.swp
 *.swo
 *~
-.DS_Store
 
 # Node
 node_modules/
@@ -67,12 +71,27 @@ temp_*.py
 test-*.ps1
 test-*.wav
 infra/tmp/
+tatus
+*.tmp
+*.bak
 
 # OS
 Thumbs.db
 .DS_Store
+*.DS_Store
+ehthumbs.db
+Desktop.ini
 
 # Logs
 logs/
 *.log
+
+# Docker
+docker-compose.override.yml
+.docker/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
 
